@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maya Dub</title>
+<style>
+:root{color-scheme:light;--ink:#172b2a;--muted:#637773;--accent:#0d7861;--line:#dce7e2;--pale:#edf7f1;--warn:#fff4dd}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f6f8f5;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1160px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--accent);color:white;font-weight:800}.brand{font-weight:750;font-size:18px}.local{margin-left:auto;font-size:12px;color:var(--muted);background:#f1f5f2;padding:5px 10px;border-radius:20px}main{max-width:1160px;margin:auto;padding:36px 24px 70px}.eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0 10px}h2{font-size:20px;letter-spacing:-.02em;margin:0 0 4px}h3{font-size:15px;margin:0}.intro{color:var(--muted);max-width:680px;margin:0 0 25px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:23px;box-shadow:0 4px 20px #1b40350a}.card+.card{margin-top:20px}.sub{color:var(--muted);margin:3px 0 20px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:650;margin:15px 0 5px}input[type=text],select,textarea{display:block;width:100%;border:1px solid #c9d9d1;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:88px;resize:vertical}.hint{font-size:13px;color:var(--muted);margin:5px 0}.check{display:flex;gap:9px;align-items:flex-start;font-weight:450;margin:12px 0}.check input{margin-top:5px;accent-color:var(--accent)}.permissions{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:3px 13px;margin:16px 0}.button,button{border:0;border-radius:9px;padding:11px 17px;background:var(--accent);color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf4ef;color:#185d4e;border:1px solid #d2e6d9}.small{padding:8px 11px;font-size:13px}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.message{padding:11px 13px;border-radius:9px;background:var(--warn);margin:14px 0;color:#795019;font-size:13px}.message:empty{display:none}.step{display:flex;align-items:center;gap:8px;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:#a4b6ae}.dot.active{background:#0d9b76}.status-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:13px/1.5 ui-monospace,monospace;margin:12px 0;max-height:230px;overflow:auto}video{width:100%;aspect-ratio:16/9;background:#122b27;border-radius:10px;display:block}video:not([src]){display:none}.empty{display:grid;place-items:center;aspect-ratio:16/9;border:1px dashed #cbdcd3;border-radius:10px;color:var(--muted);background:#f9fbf9;text-align:center;padding:20px}.review-area{margin-top:20px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare h3{margin:0 0 8px}.section-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.badge{font-size:12px;color:#9a5d09;background:#fff3d6;border-radius:20px;padding:4px 9px;white-space:nowrap}.segments{margin-top:10px}.segment{border-top:1px solid var(--line);padding:15px 0}.segment p{margin:7px 0;color:#405b54}.segment .details{font-size:13px;color:var(--muted)}.flags{font-size:13px;background:#fff8e9;padding:8px 10px;border-radius:8px}.prereqs{font-size:13px;color:var(--muted);white-space:pre-wrap}.divider{height:1px;background:var(--line);margin:18px 0}.progress-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.percent{font:750 32px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.meter{height:9px;border-radius:99px;background:#e6efe9;overflow:hidden;margin:13px 0 6px}.meter span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0d7861,#42bd93);transition:width .12s linear}.transcript-line{border-top:1px solid var(--line);padding:10px 0;font-size:14px;color:#405b54}.transcript-line .stamp{display:inline-block;min-width:108px;color:var(--muted);font:12px/1.5 ui-monospace,monospace}.transcript-line p{margin:4px 0 0}.bar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}.bar-actions .local{margin-left:0}.navlink{font-size:13px;font-weight:650;color:var(--accent);text-decoration:none;background:#eef6f1;padding:6px 11px;border-radius:20px}.navlink:hover{background:#e2f1e8}@media(max-width:760px){main{padding:25px 16px}.bar{padding:14px 16px}.layout,.compare{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:0}.card{padding:18px}}
+</style>
+<style>
+.setup summary{cursor:pointer;font-weight:700}
+.setup-model{border-top:1px solid var(--line);padding:8px 0}
+.setup-model[open] summary{margin-bottom:5px}
+.setup-command{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8f5;padding:10px;border-radius:8px}
+.setup ul,.setup ol{padding-left:22px}
+.setup-path{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand-icon">M</div><div class="brand">Maya Dub</div><div class="bar-actions"><a class="navlink" href="/library">Your dubbed videos</a><div class="local">Local workspace</div></div></div></header>
+<main>
+<div class="eyebrow">Your dubbing workspace</div><h1>Make your voice travel.</h1><p class="intro">Create a review preview in another language, then listen and check the wording before sharing.</p>
+<div class="layout">
+<div>
+<section class="card" aria-labelledby="new-title"><h2 id="new-title">Create a dub</h2><p class="sub">Choose a local video and the languages for your preview.</p>
+<form id="local-form">
+<label for="video-file">Choose a video</label><input id="video-file" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.m4v"><p class="hint">The file is copied into your local workspace. You can also enter a local path below.</p><label for="video-path">Video file path</label><input id="video-path" type="text" placeholder="/Users/you/Videos/video.mp4" autocomplete="off" required><button type="button" id="delete-video" class="secondary small">Delete uploaded video</button><p class="hint">Deleting the uploaded video removes its saved transcript cache. Existing previews and their source files remain in the workspace.</p>
+<div class="row"><div><label for="source-language">Source language (optional)</label><select id="source-language" aria-describedby="source-language-hint source-language-warning"></select><p class="hint" id="source-language-hint">Automatic detection can make mistakes; check the source transcript.</p><p class="hint" id="source-language-warning"><strong>Urdu transcription is currently unavailable.</strong> If auto-detection selects Urdu for a Hindi video, choose Hindi here and retry.</p></div><div><label for="target-language">Dub language</label><select id="target-language" required></select></div></div>
+<p class="hint">After the first dub, the saved source transcript can be reused when you choose another target language.</p>
+<label class="check"><input id="keep-background" type="checkbox" checked><span>Keep the original background sound</span></label>
+<div class="permissions"><label class="check"><input id="execute-metal" type="checkbox" required><span>Use this Mac’s Metal GPU for voice generation.</span></label></div>
+<div id="local-message" class="message" role="status"></div><button type="submit" id="start-run">Create preview</button>
+</form></section>
+</div><div>
+<section class="card"><h2>Progress</h2><p class="sub">Your current operation and its latest updates.</p><div class="progress-top"><div class="step"><span id="status-dot" class="dot"></span><span id="status-heading">Ready when you are</span></div><div class="percent" id="percent">0.00%</div></div><div class="meter" aria-hidden="true"><span id="meter-fill"></span></div><pre id="status" class="status-text">No operation running.</pre><div class="buttons"><button type="button" id="cancel" class="secondary small" disabled>Request interruption</button><button type="button" id="retry" class="secondary small" disabled>Retry operation</button></div>
+<div class="divider"></div>
+<details id="model-setup" class="setup">
+  <summary>Model setup <span id="setup-count" class="hint"></span></summary>
+  <p class="hint">Check for weights already on this Mac. The check reads local files without loading or downloading a model.</p>
+  <button type="button" id="setup-check" class="secondary small">Check again</button>
+  <p id="setup-status" class="hint" role="status">Checking…</p>
+  <div id="setup-guide"></div>
+</details>
+</section>
+</div></div>
+<div class="review-area">
+<section class="card" aria-labelledby="preview-title"><div class="section-head"><div><h2 id="preview-title">Compare your videos</h2><p class="sub">Watch the original and dubbed video side by side.</p></div><span class="badge">Review required</span></div><div class="compare"><div><h3>Original</h3><video id="original-player" controls preload="metadata"></video><div id="original-empty" class="empty">Original video appears here</div></div><div><h3>Dubbed</h3><video id="dubbed-player" controls preload="metadata"></video><div id="dubbed-empty" class="empty">Your preview appears here</div></div></div><p id="delivery-warning" class="message" role="status"></p><div class="buttons"><a id="download" class="button secondary small" href="/api/media/dubbed" download hidden>Download preview</a></div><p id="player-state" class="hint"></p></section>
+<section class="card" id="transcript-wrap" hidden><details open><summary><strong id="transcript-title">Original transcript</strong> <span id="transcript-count" class="badge" hidden></span></summary><p class="sub">The words heard in your original video appear here.</p><button type="button" id="download-source-text" class="secondary small">Download original transcript</button><div id="transcript-list" class="segments"></div></details></section>
+<section class="card" id="review-wrap" hidden><details open><summary><strong id="review-title">Review dubbed wording</strong> <span id="segment-count" class="badge" hidden></span></summary><p class="sub">Edit the wording yourself or ask Groq for a suggestion. A Groq request sends this passage, nearby wording, and timing. Save the passages you want to change, then re-dub them together below.</p><button type="button" id="download-dub-text" class="secondary small">Download dubbed transcript</button><p class="hint">The download contains the current video’s wording, not edits waiting to be re-dubbed.</p><div id="segments" class="segments"></div><div class="buttons" id="redub-queue" hidden><p id="redub-queue-status" class="hint" role="status"></p><button type="button" id="redub-queued" disabled>Re-dub saved passages</button></div></details></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const display=(id,text)=>{$(id).textContent=text};
+const languageNames={en:'English',hi:'Hindi',ta:'Tamil',bn:'Bengali',as:'Assamese',gu:'Gujarati',kn:'Kannada',ml:'Malayalam',mr:'Marathi',or:'Odia',pa:'Punjabi',te:'Telugu'};
+const languageLabel=code=>languageNames[code]||'language unavailable';
+async function get(path){const r=await fetch(path);const b=await r.json();if(!r.ok)throw Error(b.detail||'Request failed');return b}
+async function post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data||{})});const b=await r.json();if(!r.ok)throw Error(typeof b.detail==='string'?b.detail:'Request failed');return b}
+function setOptions(select,items,preferred){select.replaceChildren();for(const code of items){const o=document.createElement('option');o.value=code;o.textContent=languageNames[code]||code;select.append(o)}if(items.includes(preferred))select.value=preferred}
+let localEnabled=false, englishAsrConfigured=false, busy=false, uploading=false;
+function updateSourceLanguageHint(){
+  const english=$('source-language').value==='en';
+  display('source-language-hint',english
+    ?(englishAsrConfigured?'English speech recognition is configured.':'English speech recognition needs local model setup before you can dub.')
+    :'Automatic detection can make mistakes; check the source transcript.');
+}
+$('source-language').addEventListener('change',updateSourceLanguageHint);
+function syncStart(){$('start-run').disabled=!localEnabled||busy||uploading}
+$('delete-video').onclick=async()=>{const video=$('video-path').value.trim();if(!video)return;if(!confirm('Delete this uploaded video and its saved transcript cache? Existing previews and their source files will remain.'))return;try{await post('/api/local/delete-video',{video_path:video});$('video-path').value='';$('video-file').value='';display('local-message','Uploaded video and transcript cache deleted.')}catch(error){display('local-message',error.message)}};
+$('video-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;uploading=true;syncStart();display('local-message','Copying video into your local workspace…');try{const r=await fetch('/api/local/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(file.name)},body:file});const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Unable to copy video');$('video-path').value=data.video_path;display('local-message','Video ready.');}catch(err){display('local-message',err.message)}finally{uploading=false;syncStart()}});
+get('/api/local/config').then(data=>{localEnabled=!!data.enabled;englishAsrConfigured=!!data.english_asr_configured;languageNames.auto='Detect automatically';setOptions($('source-language'),['auto',...(data.source_languages||[])],'auto');setOptions($('target-language'),data.target_languages||[],'hi');display('local-message',data.enabled?'':(data.message||'Local dubbing is not configured.'));syncStart()}).catch(()=>{display('local-message','Local dubbing is not configured.');syncStart()});
+$('local-form').addEventListener('submit',async e=>{e.preventDefault();display('local-message','');resetProgress();$('transcript-wrap').hidden=true;$('review-wrap').hidden=true;try{await post('/api/local/run',{video_path:$('video-path').value.trim(),source_language:$('source-language').value,target_language:$('target-language').value,keep_background:$('keep-background').checked,execute_metal:$('execute-metal').checked});display('local-message','Run requested. Progress will appear here.')}catch(err){display('local-message',err.message)}});
+function setupText(tag,text){
+  const element=document.createElement(tag);
+  element.textContent=text;
+  return element;
+}
+function setupCommand(command){
+  const block=document.createElement('div');
+  const text=setupText('pre',command);
+  text.className='setup-command';
+  const copy=setupText('button','Copy command');
+  copy.type='button';
+  copy.className='secondary small';
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(command);
+      display('setup-status','Command copied.');
+    }catch{
+      display('setup-status','Select the command above to copy it.');
+    }
+  };
+  block.append(text,copy);
+  return block;
+}
+function setupModel(model){
+  const row=document.createElement('details');
+  const labels={present:'Found',missing:'Files missing',unconfigured:'Needs configuration',linked:'Needs a local copy'};
+  row.className='setup-model';
+  row.append(setupText('summary',`${model.name} · ${labels[model.status]}`));
+  if(model.path){
+    const path=setupText('p',model.path);
+    path.className='hint setup-path';
+    row.append(path);
+  }
+  if(model.status==='present')return row;
+  const link=setupText('a',model.gated?'Open Hugging Face to request access':'View model on Hugging Face');
+  link.href=model.url;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  row.append(link);
+  if(model.missing.length)row.append(setupText('p',`Missing files: ${model.missing.join(', ')}`));
+  if(model.command){
+    row.append(setupCommand(model.command));
+  }else{
+    row.append(setupText('p',`Set ${model.field} to a local model directory in your app profile, then restart the app. See the README for the example profile.`));
+  }
+  return row;
+}
+async function checkModelSetup(){
+  $('setup-check').disabled=true;
+  display('setup-status','Checking…');
+  const guide=$('setup-guide');
+  try{
+    const setup=await get('/api/local/setup');
+    guide.replaceChildren();
+    if(!setup.configured){
+      display('setup-count','· profile needed');
+      display('setup-status','Start the app from the clone with a local model profile.');
+      guide.append(setupCommand('.venv/bin/maya-dub-review --local-config config/local-web.example.json'));
+      return;
+    }
+    const found=setup.models.filter(model=>model.status==='present').length;
+    display('setup-count',`· ${found} of ${setup.models.length} found`);
+    display('setup-status','');
+    if(setup.runtime_issues.length){
+      const list=document.createElement('ul');
+      list.append(...setup.runtime_issues.map(issue=>setupText('li',issue)));
+      guide.append(setupText('h3','Runtime setup'),list);
+    }
+    if(setup.models.some(model=>model.status!=='present')){
+      const steps=document.createElement('ol');
+      steps.append(setupText('li','Open each missing model below. For gated models, sign in and accept the repository terms.'));
+      const login=setupText('li','Sign in from Terminal if you need gated downloads.');
+      login.append(setupCommand(setup.login_command));
+      steps.append(login,setupText('li','Run each missing model’s download command in Terminal, then choose Check again.'));
+      guide.append(steps);
+    }
+    guide.append(...setup.models.map(setupModel));
+  }catch(error){
+    display('setup-status',`Could not check model setup. ${error.message}`);
+  }finally{
+    $('setup-check').disabled=false;
+  }
+}
+$('setup-check').onclick=checkModelSetup;
+checkModelSetup();
+function showPlayer(kind,url){
+  const player=$(kind+'-player'),empty=$(kind+'-empty');
+  if(!url){
+    if(player.hasAttribute('src')){player.removeAttribute('src');player.load()}
+    if(kind==='dubbed'){$('download').removeAttribute('href');$('download').hidden=true}
+    empty.hidden=false;return;
+  }
+  if(player.getAttribute('src')!==url){player.src=url;player.load()}
+  empty.hidden=true;
+  if(kind==='dubbed'){$('download').href=url;$('download').hidden=false}
+}
+let checkpointRequest=0, liveRequest=0, lastLiveAt=0, lastDubbedUrl=null;
+let sourceTranscript=null, dubTranscript=null;
+let syncQueue=()=>{};
+function downloadText(name,lines){
+  const url=URL.createObjectURL(new Blob([lines.join('\n\n')+'\n'],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('download-source-text').onclick=()=>{
+  if(!sourceTranscript)return;
+  downloadText('original-transcript.txt',[
+    `Original transcript (${languageLabel(sourceTranscript.language)})`,
+    ...sourceTranscript.passages.map(p=>`${videoTime(p.start_seconds)}–${videoTime(p.end_seconds)}\n${p.text}`)
+  ]);
+};
+$('download-dub-text').onclick=()=>{
+  if(!dubTranscript)return;
+  downloadText('dubbed-transcript.txt',[
+    `Dubbed transcript (${languageLabel(dubTranscript.target_language)})`,
+    ...dubTranscript.segments.map((p,i)=>{
+      const marker=p.speech_omitted?'[Not heard: video ended]':p.silent?'[No dubbed speech]':p.source_audio_fallback?'[Original voice]':'';
+      const text=p.speech_omitted||p.silent?'':p.source_audio_fallback?p.source:(p.spoken_text||p.target);
+      return `Passage ${i+1}${p.start_seconds!=null?' · '+videoTime(p.start_seconds):''}\n${[marker,text].filter(Boolean).join(' ')}`;
+    })
+  ]);
+};
+
+/* ---------- smooth progress ---------- */
+const BANDS={preflight:[0,2],prepare:[0,2],preprocess:[2,10],asr:[10,32],translation:[32,58],v3_rewrite:[58,68],synthesis:[68,90],measured_fit:[90,96],master:[96,99.5],complete:[100,100]};
+let shownPercent=0,bandStart=0,bandEnd=0,bandAt=performance.now(),runningNow=false,lastStage='idle';
+function resetProgress(){shownPercent=0;lastStage='idle';bandStart=0;bandEnd=0;bandAt=performance.now();runningNow=false}
+function applyStage(stage){
+  if(!stage||stage===lastStage)return;
+  lastStage=stage;
+  if(stage==='failed'||stage==='cancelled')return;
+  const band=BANDS[stage]||BANDS.prepare;
+  bandStart=band[0];bandEnd=band[1];bandAt=performance.now();
+  if(shownPercent<bandStart)shownPercent=bandStart;
+}
+function tickPercent(){
+  if(lastStage==='complete'){
+    shownPercent=Math.min(100,shownPercent+Math.max(0.02,(100-shownPercent)*0.09));
+  }else if(runningNow){
+    const t=(performance.now()-bandAt)/1000;
+    const eased=bandStart+(bandEnd-bandStart)*(1-Math.exp(-t/28));
+    const cap=Math.max(shownPercent,bandEnd-0.4);
+    let next=Math.max(shownPercent,Math.min(cap,eased));
+    if(next<cap)next=Math.min(cap,next+0.012);
+    shownPercent=next;
+  }
+  const p=$('percent');if(p)p.textContent=shownPercent.toFixed(2)+'%';
+  const f=$('meter-fill');if(f)f.style.width=Math.min(100,shownPercent).toFixed(2)+'%';
+}
+setInterval(tickPercent,80);
+
+/* ---------- progressive transcript and review ---------- */
+function renderTranscript(data){
+  const wrap=$('transcript-wrap');if(!wrap)return;
+  if(!data||!data.passages||!data.passages.length){sourceTranscript=null;wrap.hidden=true;return}
+  sourceTranscript=data;
+  display('transcript-title',`Original transcript (${languageLabel(data.language)})`);
+  const list=$('transcript-list');list.replaceChildren();
+  data.passages.forEach(p=>{
+    const row=document.createElement('div');row.className='transcript-line';
+    const stamp=document.createElement('span');stamp.className='stamp';
+    stamp.textContent=`${Number(p.start_seconds||0).toFixed(2)}–${Number(p.end_seconds||0).toFixed(2)} s`;
+    const text=document.createElement('p');text.textContent=p.text;
+    row.append(stamp,text);list.append(row);
+  });
+  const count=$('transcript-count');count.hidden=false;count.textContent=`${data.passages.length} passages`;
+  wrap.hidden=false;
+}
+function editorStatusLine(row){
+  if(row.editor_status==='rate_limited')return 'An improved wording suggestion was unavailable. Please check the translation.';
+  if(row.editor_status==='rejected')return 'The original translation was kept. Please check the wording.';
+  return '';
+}
+function videoTime(seconds){
+  const value=Math.max(0,Math.floor(Number(seconds)));
+  return `${Math.floor(value/60)}:${String(value%60).padStart(2,'0')}`;
+}
+function timeWindow(row){
+  if(row.start_seconds==null||row.end_seconds==null)return '';
+  return `In the original video: ${videoTime(row.start_seconds)}–${videoTime(row.end_seconds)}`;
+}
+function passageWarnings(row){
+  const warnings=[];
+  if(row.source_audio_fallback)warnings.push('This passage still plays the original voice.');
+  if(row.silent)warnings.push('This passage has no dubbed speech.');
+  if(row.speech_omitted)warnings.push('This passage could not be heard before the video ended.');
+  else if(row.speech_cut_seconds>0)warnings.push('Some speech is cut off at the end of the video.');
+  if(row.timing_overflow||row.delay_seconds>0.001)warnings.push('The speech may not match the timing of the original video.');
+  if(!row.silent&&row.tempo>1.23)warnings.push('The speech may sound faster than usual.');
+  if(row.flagged)warnings.push('Please check the wording and listen to this passage.');
+  return warnings;
+}
+function renderCheckpoint(data,final){
+  const wrap=$('review-wrap');if(!wrap)return;
+  const container=$('segments');container.replaceChildren();
+  const batch=$('redub-queued'), queueBar=$('redub-queue');
+  queueBar.hidden=true;batch.onclick=null;container.inert=false;syncQueue=()=>{};
+  if(!data||!data.segments||!data.segments.length){dubTranscript=null;wrap.hidden=true;return}
+  dubTranscript=data;
+  $('download-dub-text').disabled=!final;
+  display('review-title',`Review dubbed wording (${languageLabel(data.target_language)})`);
+  if(final){
+    const needsReview=data.segments.filter(row=>passageWarnings(row).length).length;
+    const suggestionsUnavailable=data.segments.filter(row=>row.groq_rate_limited).length;
+    const messages=[];
+    if(needsReview)messages.push(`${needsReview} ${needsReview===1?'passage needs':'passages need'} your attention. See the notes below before sharing.`);
+    if(suggestionsUnavailable)messages.push(`Improved wording suggestions were unavailable for ${suggestionsUnavailable} ${suggestionsUnavailable===1?'passage':'passages'}. Please check their translations.`);
+    display('delivery-warning',messages.join(' '));
+  }
+  const count=$('segment-count');count.hidden=false;count.textContent=`${data.segments.length} passages`;
+  const canQueue=final&&data.capabilities?.local_redub&&data.run&&!data.queue_error;
+  const queued=new Map(Object.entries(data.queued_edits||{}));
+  const dirty=new Set();
+  let saving=0,starting=false;
+  if(canQueue){
+    queueBar.hidden=false;
+    syncQueue=()=>{
+      const saved=queued.size, unsaved=dirty.size;
+      container.inert=busy||starting;
+      batch.disabled=busy||starting||saving>0||saved===0;
+      batch.textContent=saved?`Re-dub saved passages (${saved})`:'Re-dub saved passages';
+      display('redub-queue-status',`${saved} saved for re-dub${unsaved?` · ${unsaved} unsaved`:''}`);
+    };
+    batch.onclick=async()=>{
+      const count=queued.size;
+      if(!confirm(`Update ${count} saved ${count===1?'passage':'passages'} and create a new video using this Mac's GPU?`))return;
+      starting=true;syncQueue();
+      try{
+        await post('/api/redub/queued',{run:data.run,expected_edits:Object.fromEntries(queued),execute_metal:true});
+      }catch(error){alert(error.message)}finally{starting=false;syncQueue()}
+    };
+  }
+  if(data.queue_error){
+    const note=document.createElement('p');note.className='flags';note.textContent=data.queue_error;container.append(note);
+  }
+  if(final&&!canQueue&&!data.capabilities?.prepare_redub&&!data.queue_error){
+    const note=document.createElement('p');note.className='hint';
+    note.textContent='Changes cannot be re-dubbed for this preview.';
+    container.append(note);
+  }
+  data.segments.forEach((row,index)=>{
+    const box=document.createElement('div');box.className='segment';
+    const title=document.createElement('h3');title.textContent=`Passage ${index+1}`;box.append(title);
+    const source=document.createElement('p');source.textContent=`Original (${languageLabel(data.source_language)}): `+row.source;box.append(source);
+    if(final){
+      const original=row.spoken_text||row.target;
+      const label=document.createElement('label');label.textContent=`${row.spoken_text?'Dubbed wording':'Draft dubbed wording'} (${languageLabel(data.target_language)})`;
+      const input=document.createElement('textarea');input.value=queued.get(row.segment_id)??original;label.append(input);box.append(label);
+      const windowLine=document.createElement('p');windowLine.className='details';
+      windowLine.textContent=timeWindow(row)||'Time window unavailable';box.append(windowLine);
+      const warnings=passageWarnings(row);
+      if(warnings.length){const notes=document.createElement('p');notes.className='flags';notes.textContent=warnings.join(' ');box.append(notes)}
+      const editorLine=editorStatusLine(row);
+      if(editorLine){const line=document.createElement('p');line.className='details';line.textContent=editorLine;box.append(line)}
+      const buttons=document.createElement('div');buttons.className='buttons';
+      if(data.capabilities?.groq_retry){
+        const retryGroq=document.createElement('button');retryGroq.type='button';retryGroq.className='secondary small';retryGroq.textContent='Retry wording with Groq';
+        const suggest=async fresh=>{
+          retryGroq.disabled=true; another.disabled=true;
+          const startingText=input.value;
+          try{
+            const result=await post('/api/redub/groq-proposal',{segment_id:row.segment_id,fresh});
+            if(input.value===startingText||confirm('Replace your current edit with the Groq suggestion?')){
+              input.value=result.candidate;
+              input.dispatchEvent(new Event('input'));
+            }
+            another.hidden=false;
+            if(result.uncertainty)alert(result.uncertainty);
+          }catch(error){alert(error.message)}finally{retryGroq.disabled=false;another.disabled=false}
+        };
+        const another=document.createElement('button');another.type='button';another.className='secondary small';another.textContent='Try another Groq suggestion';another.hidden=true;
+        retryGroq.onclick=()=>suggest(false);
+        another.onclick=()=>suggest(true);
+        buttons.append(retryGroq);
+        buttons.append(another);
+      }
+      const save=document.createElement('button');save.type='button';save.className='secondary small';save.textContent='Save proposed edit';
+      if(canQueue){
+        const id=row.segment_id;
+        const reset=document.createElement('button');reset.type='button';reset.className='secondary small';reset.textContent='Reset to original wording';
+        const marker=document.createElement('span');marker.className='badge';marker.setAttribute('role','status');box.append(marker);
+        let updating=false;
+        function updatePassage(){
+          const saved=queued.has(id), changed=input.value.trim()!==(queued.get(id)??original).trim();
+          if(changed)dirty.add(id);else dirty.delete(id);
+          marker.hidden=!saved&&!changed;
+          marker.textContent=saved?(changed?'Saved for re-dub · new changes unsaved':'Saved for re-dub'):'Unsaved edit';
+          save.disabled=updating||!changed||!input.value.trim();
+          reset.disabled=updating||(!saved&&!changed);
+          syncQueue();
+        }
+        async function saveOrReset(text){
+          updating=true;saving++;updatePassage();
+          try{
+            const response=await post('/api/redub/queue',{run:data.run,segment_id:id,text});
+            if(Object.hasOwn(response.edits,id))queued.set(id,response.edits[id]);else queued.delete(id);
+            if(text===null)input.value=original;
+          }catch(error){alert(error.message)}finally{updating=false;saving--;updatePassage()}
+        }
+        input.addEventListener('input',updatePassage);
+        save.onclick=()=>saveOrReset(input.value.trim()===original.trim()?null:input.value);
+        reset.onclick=()=>{
+          if(queued.has(id))saveOrReset(null);
+          else{input.value=original;updatePassage()}
+        };
+        buttons.append(reset,save);
+        updatePassage();
+      }else{
+        (row.candidates||[]).filter(c=>c.target_text).forEach(c=>{
+          const button=document.createElement('button');button.type='button';button.className='secondary small';
+          button.textContent=`Use ${c.operation} candidate`;button.onclick=()=>{input.value=c.target_text};buttons.append(button);
+        });
+        save.onclick=async()=>{try{const x=await post('/api/checkpoint/edit',{segment_id:row.segment_id,text:input.value});alert('Unapproved edit saved: '+x.revision)}catch(e){alert(e.message)}};
+        buttons.append(save);
+        if(data.capabilities?.prepare_redub){
+          const prepare=document.createElement('button');prepare.type='button';prepare.className='secondary small';prepare.textContent='Prepare re-dub';
+          prepare.onclick=()=>post('/api/redub/prepare',{segment_id:row.segment_id,text:input.value}).catch(e=>alert(e.message));
+          buttons.append(prepare);
+        }
+      }
+      box.append(buttons);
+    }else{
+      const target=document.createElement('p');target.textContent='Draft: '+row.target;box.append(target);
+      const windowLine=document.createElement('p');windowLine.className='details';
+      windowLine.textContent=timeWindow(row)||'Time window pending';box.append(windowLine);
+      const meta=document.createElement('p');meta.className='details';meta.textContent='This wording may change as your video is prepared.';
+      box.append(meta);
+      const warnings=passageWarnings(row);
+      if(warnings.length){const notes=document.createElement('p');notes.className='flags';notes.textContent=warnings.join(' ');box.append(notes)}
+      const editorLine=editorStatusLine(row);
+      if(editorLine){const line=document.createElement('p');line.className='details';line.textContent=editorLine;box.append(line)}
+    }
+    container.append(box);
+  });
+  syncQueue();
+  wrap.hidden=false;
+}
+function loadCheckpoint(){
+  const requestId=++checkpointRequest;
+  get('/api/checkpoint').then(data=>{if(requestId!==checkpointRequest)return;renderCheckpoint(data,true)})
+    .catch(e=>{if(requestId===checkpointRequest){$('segments').textContent=`Could not load checkpoint: ${e.message}`;$('review-wrap').hidden=false}});
+}
+function refreshLive(transcriptOnly=false){
+  const requestId=++liveRequest;
+  get('/api/live').then(data=>{
+    if(requestId!==liveRequest)return;
+    renderTranscript(data.transcript);
+    if(!transcriptOnly&&busy&&data.checkpoint&&data.checkpoint.segments&&data.checkpoint.segments.length)renderCheckpoint(data.checkpoint,false);
+  }).catch(()=>{});
+}
+function maybeRefreshLive(){
+  const now=Date.now();
+  if(now-lastLiveAt<1200)return;
+  lastLiveAt=now;refreshLive();
+}
+loadCheckpoint();
+refreshLive(true);
+
+/* ---------- status stream ---------- */
+const stream=new EventSource('/api/events');
+stream.onmessage=e=>{
+  const x=JSON.parse(e.data);
+  busy=['running','cancelling'].includes(x.status);
+  syncQueue();
+  runningNow=busy;
+  syncStart();
+  applyStage(x.status==='complete'?'complete':x.stage);
+  $('status-dot').classList.toggle('active',busy);
+  display('status-heading',busy?'Working on your video':x.status==='complete'?'Ready to review':x.status==='failed'?'Something went wrong':x.status==='cancelled'?'Stopped':'Ready when you are');
+  display('status',[...(x.logs||[]),x.error?`Error: ${x.error}`:''].filter(Boolean).join('\n')||'No operation running.');
+  $('cancel').disabled=!busy;
+  $('retry').disabled=busy||!['failed','cancelled'].includes(x.status);
+  if(busy)maybeRefreshLive();
+  if(x.player){
+    if(x.player.updated&&x.player.dubbed_url!==lastDubbedUrl){lastDubbedUrl=x.player.dubbed_url;loadCheckpoint();if(!busy)refreshLive(true)}
+    showPlayer('original',x.player.original_url);
+    showPlayer('dubbed',x.player.dubbed_url);
+    if(x.player.updated)display('player-state',x.player.dubbed_url?'Updated preview · review required.':'');
+    if(!x.player.dubbed_url)display('delivery-warning','');
+  }
+};
+stream.onerror=()=>display('status','Waiting for connection to the local application…');
+$('cancel').onclick=()=>post('/api/cancel').catch(e=>alert(e.message));
+$('retry').onclick=()=>post('/api/retry').catch(e=>alert(e.message));
+</script>
+</body></html>

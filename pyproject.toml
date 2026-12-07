@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=77,<85"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "maya-dub"
+version = "0.1.0"
+description = "Reviewed, file-based Indic-to-English video dubbing with Maya"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = ["pydantic>=2.10,<3", "PyYAML>=6.0.2,<7", "Pillow>=10,<13"]
+
+[project.optional-dependencies]
+dev = [
+    "maya-dub[review-ui,voice]",
+    "build>=1.2,<2",
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+    "sacrebleu>=2.4,<3",
+    "httpx>=0.27,<1",
+]
+review-ui = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+draft = ["faster-whisper>=1.2,<2"]
+translation = ["transformers>=4.45,<5", "torch>=2.2,<3", "sentencepiece>=0.2,<1"]
+voice = ["librosa>=0.11,<1", "soundfile>=0.14,<1", "praat-parselmouth>=0.4,<1"]
+local-mac = [
+    "maya-dub[review-ui,voice]",
+    "mlx==0.32.5",
+    "torch==2.8.0",
+    "torchaudio==2.8.0",
+    "huggingface-hub>=1,<2",
+    "faster-whisper==1.2.1",
+    "onnxruntime==1.32.0",
+    "silero-vad==6.3",
+    "demucs>=4,<5",
+]
+indic = [
+    "transformers==4.57.6",
+    "torch>=2.2,<3",
+    "sentencepiece>=0.2,<1",
+    "IndicTransToolkit==1.1.1",
+]
+
+[project.scripts]
+maya-dub = "maya_dub.cli:main"
+maya-dub-review = "maya_dub.review_ui:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+maya_dub = ["*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+# Planning notes quote illustrative one-line snippets; do not reformat them.
+# Generated notebooks are produced by a linted builder script.
+extend-exclude = ["artifacts", "DUB_QUALITY_FIX_PLAN.md", "gpu/kaggle/**/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Kaggle templates raise their execution guard before importing anything.
+"gpu/kaggle/*.ipynb" = ["E402"]
+# Generated notebooks reuse names and imports across cells by design; the
+# builder scripts that produce them are linted separately.
+"gpu/kaggle/**/*.ipynb" = ["E402", "E501", "F401", "F811"]

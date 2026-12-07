@@ -1,0 +1,2 @@
+include AGENTS.md
+include config/default.yaml config/local-web.example.json

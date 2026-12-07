@@ -1,0 +1,70 @@
+# Optional override file. Built-in defaults work without this repository present.
+# Relative paths resolve against this YAML file's directory.
+artifacts_dir: ../artifacts
+ffmpeg: ffmpeg
+ffprobe: ffprobe
+rubberband: rubberband
+tool_timeout_seconds: 10
+media_timeout_seconds: 600
+separation_timeout_seconds: 3600
+
+# Frozen upstream stack. Change these only with a new explicit user decision.
+asr:
+  indic_engine: bodhan
+  english_engine: sravaani
+  fallback_indic: IndicConformer
+  fallback_english: Faster-Whisper
+
+translation:
+  engine: indictrans2
+  indic_to_english_model: ai4bharat/indictrans2-indic-en-dist-200M
+  english_to_indic_model: ai4bharat/indictrans2-en-indic-1B
+  english_pivot: true
+  min_speed: 0.87
+  max_speed: 1.23
+
+rewrite:
+  provider: groq
+  model: openai/gpt-oss-120b
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  review_only: false
+  dual_candidates: true
+  min_speed: 0.87
+  max_speed: 1.23
+
+audio:
+  target_i: -16.0
+  target_tp: -1.0
+  ambient_duck_db: -5.0
+  crossfade_ms: 65
+  max_speed: 1.23
+  voice_denoise_nf: -55.0
+  voice_deess: 0.35
+  voice_lowpass_hz: 10500.0
+  voice_presence_db: -2.0
+  voice_compression_ratio: 1.4
+  emergency_max_speed: 1.5
+  source_pause_match: true
+  source_pause_duck_db: -18.0
+  source_pause_fade_ms: 20.0
+  background_speech_gate_db: -6.0
+  background_speech_fade_ms: 120.0
+  reference_clean: true
+  reference_highpass_hz: 70.0
+  reference_denoise_nr: 12.0
+  reference_denoise_nf: null
+
+mlx:
+  enabled: false
+  model_id: aruntemme/maya2-native-mlx-8bit
+  backbone_bits: null
+  depth_dtype: bf16
+  temperature: 0.70
+  top_k: 64
+  top_p: 0.95
+  repetition_penalty: 1.0
+
+web:
+  host: 127.0.0.1
+  port: 8000

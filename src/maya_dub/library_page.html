@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your dubbed videos · Maya Dub</title>
+<style>
+:root{color-scheme:light;--ink:#172b2a;--muted:#637773;--accent:#0d7861;--line:#dce7e2;--pale:#edf7f1;--warn:#fff4dd}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:#f6f8f5;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar{max-width:1160px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:12px}
+.brand-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--accent);color:white;font-weight:800}
+.brand{font-weight:750;font-size:18px}
+.bar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.navlink{font-size:13px;font-weight:650;color:var(--accent);text-decoration:none;background:#eef6f1;padding:6px 11px;border-radius:20px}
+.navlink:hover{background:#e2f1e8}
+main{max-width:1160px;margin:auto;padding:36px 24px 70px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0 10px}
+.intro{color:var(--muted);max-width:680px;margin:0 0 25px}
+.count{font-size:12px;color:var(--muted);background:#f1f5f2;padding:5px 10px;border-radius:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 20px #1b40350a;display:flex;flex-direction:column;gap:12px}
+video{width:100%;aspect-ratio:16/9;background:#122b27;border-radius:10px;display:block}
+.card h2{font-size:17px;letter-spacing:-.02em;margin:0}
+.meta{font-size:13px;color:var(--muted);margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.button{border:0;border-radius:9px;padding:9px 14px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:13px}
+.secondary{background:#edf4ef;color:#185d4e;border:1px solid #d2e6d9}
+.danger{background:#fff6f4;color:#873725;border:1px solid #efd7cf}
+.danger:disabled{opacity:.55;cursor:wait}
+.empty{border:1px dashed #cbdcd3;border-radius:16px;padding:40px;text-align:center;color:var(--muted);background:#f9fbf9}
+.empty h2{color:var(--ink);margin:0 0 6px;font-size:18px}
+.status{font-size:13px;color:var(--muted);margin:18px 0}
+.badge{display:inline-block;font-size:11px;color:#9a5d09;background:#fff3d6;border-radius:20px;padding:3px 8px;margin-left:6px}
+@media(max-width:760px){main{padding:25px 16px}.bar{padding:14px 16px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand-icon">M</div><div class="brand">Maya Dub</div><div class="bar-actions"><a class="navlink" href="/">Create a dub</a><span class="count" id="count" hidden></span></div></div></header>
+<main>
+<div class="eyebrow">Your library</div>
+<h1>Your dubbed videos</h1>
+<p class="intro">Every review preview you have made in this workspace. Previews are unapproved until you check the wording and the audio by ear.</p>
+<p id="status" class="status" role="status">Loading your videos…</p>
+<div id="grid" class="grid"></div>
+<div id="empty" class="empty" hidden>
+  <h2>No dubbed videos yet</h2>
+  <p>Create your first review preview and it will appear here.</p>
+  <a class="button" href="/">Create a dub</a>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const languageNames={en:'English',hi:'Hindi',ta:'Tamil',bn:'Bengali',as:'Assamese',gu:'Gujarati',kn:'Kannada',ml:'Malayalam',mr:'Marathi',or:'Odia',pa:'Punjabi',te:'Telugu'};
+const lang=code=>languageNames[code]||code||'Unknown';
+const thumbnails='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting)continue;
+    entry.target.poster=entry.target.dataset.thumbnail;
+    thumbnails.unobserve(entry.target);
+  }
+},{rootMargin:'300px'}):null;
+function updateCount(){
+  const count=$('grid').childElementCount;
+  $('empty').hidden=count>0;
+  $('count').hidden=count===0;
+  $('count').textContent=`${count} ${count===1?'video':'videos'}`;
+}
+function clock(seconds){
+  if(!Number.isFinite(seconds)||seconds<=0)return null;
+  const total=Math.round(seconds);
+  const m=Math.floor(total/60),s=total%60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+function bytes(size){
+  if(!Number.isFinite(size)||size<=0)return null;
+  const mb=size/1048576;
+  return mb>=1024?`${(mb/1024).toFixed(2)} GB`:`${mb.toFixed(1)} MB`;
+}
+function when(epoch){
+  if(!Number.isFinite(epoch)||epoch<=0)return null;
+  return new Date(epoch*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
+}
+function card(video){
+  const box=document.createElement('article');box.className='card';
+  const player=document.createElement('video');
+  player.controls=true;player.preload='none';player.src=video.video_url;
+  if(thumbnails){player.dataset.thumbnail=video.thumbnail_url;thumbnails.observe(player)}
+  else player.poster=video.thumbnail_url;
+  box.append(player);
+  const title=document.createElement('h2');
+  title.textContent=`${lang(video.source_language)} → ${lang(video.target_language)}`;
+  box.append(title);
+  const parts=[when(video.created),clock(video.duration_seconds),bytes(video.size_bytes)].filter(Boolean);
+  const meta=document.createElement('p');meta.className='meta';
+  meta.textContent=parts.join(' · ')||'Local review preview';
+  box.append(meta);
+  if(video.review_warnings?.length){
+    const warning=document.createElement('p');warning.className='meta';
+    warning.textContent='Review before sharing: '+video.review_warnings.join(' · ');
+    box.append(warning);
+  }
+  const actions=document.createElement('div');actions.className='actions';
+  const download=document.createElement('a');download.className='button secondary';
+  download.href=video.video_url;download.download=video.download_name||'dubbed.mp4';
+  download.textContent='Download';actions.append(download);
+  const remove=document.createElement('button');remove.type='button';remove.className='button danger';
+  remove.textContent='Delete';
+  remove.setAttribute('aria-label',`Delete ${title.textContent} dubbed video`);
+  remove.onclick=async()=>{
+    if(!confirm('Delete this dubbed video? Your original upload and saved transcript will stay.'))return;
+    remove.disabled=true;
+    try{
+      const response=await fetch(`/api/library/${encodeURIComponent(video.run)}`,{method:'DELETE'});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.detail||'Unable to delete the dubbed video');
+      thumbnails?.unobserve(player);
+      player.pause();player.removeAttribute('src');player.load();
+      box.remove();updateCount();
+      $('status').textContent='Dubbed video deleted.';$('status').hidden=false;
+    }catch(error){
+      $('status').textContent=error.message;$('status').hidden=false;
+      remove.disabled=false;
+    }
+  };
+  actions.append(remove);
+  box.append(actions);
+  return box;
+}
+async function load(){
+  try{
+    const response=await fetch('/api/library');
+    const data=await response.json();
+    if(!response.ok)throw Error(data.detail||'Unable to load your videos');
+    const videos=data.videos||[];
+    $('status').hidden=true;
+    $('grid').replaceChildren(...videos.map(card));
+    updateCount();
+  }catch(error){
+    $('status').textContent=`Could not load your videos: ${error.message}`;
+  }
+}
+load();
+</script>
+</body></html>

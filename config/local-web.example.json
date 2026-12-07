@@ -1,0 +1,21 @@
+{
+  "pipeline_python": "../.venv/bin/python",
+  "translation_python": "../.venv-translation/bin/python",
+  "asr_model": "../models/bodhan",
+  "asr_revision": "ecba9bac9013c0340fe814b336897ee51ed80be9",
+  "asr_fallback": "../models/indicconformer",
+  "asr_fallback_revision": "2a77d305038dfc502fd9464e7d028b90381976cb",
+  "indic_to_english_model": "../models/indictrans2-indic-en",
+  "indic_to_english_revision": "d66a2122ad6d28184f3dc3797b652bd80ae3f65f",
+  "english_to_indic_model": "../models/indictrans2-en-indic",
+  "english_to_indic_revision": "10e65a9951a1e922cd109a95e8aba9357b62144b",
+  "english_asr": {
+    "asr_model": "../models/sravaani",
+    "asr_revision": "a7254684e699e464fb70d10ad301e28fa0330cad",
+    "asr_fallback": "../models/faster-whisper",
+    "asr_fallback_revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+  },
+  "maya_model_dir": "../models/maya",
+  "mimi_dir": "../models/mimi",
+  "voice_encoder_dir": "../models/ecapa"
+}
