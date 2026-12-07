@@ -18,6 +18,7 @@ import shlex
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -587,7 +588,11 @@ def _local_asr_for_source(config: LocalConfig, source_language: str) -> LocalAsr
 
 
 def build_local_pipeline_command(
-    local_config: LocalConfig, request: LocalRun, output: Path
+    local_config: LocalConfig,
+    request: LocalRun,
+    output: Path,
+    *,
+    pipeline_config: Path | None = None,
 ) -> list[str]:
     """Build the automated review-preview command.
 
@@ -595,21 +600,23 @@ def build_local_pipeline_command(
     noise-floor gate, so the clone does not inherit the recording's noise floor
     even if the CLI default changes later.
     """
-    command = [
-        str(local_config.pipeline_python),
-        "-m",
-        "maya_dub.cli",
-        "dub-local",
-        str(request.video_path),
-        str(output),
-        "--source-language",
-        request.source_language,
-        "--target-language",
-        request.target_language,
-        "--execute-metal",
-        "--reference-method",
-        "speech_clean",
-    ]
+    command = [str(local_config.pipeline_python), "-m", "maya_dub.cli"]
+    if pipeline_config is not None:
+        command.extend(["--config", str(pipeline_config)])
+    command.extend(
+        [
+            "dub-local",
+            str(request.video_path),
+            str(output),
+            "--source-language",
+            request.source_language,
+            "--target-language",
+            request.target_language,
+            "--execute-metal",
+            "--reference-method",
+            "speech_clean",
+        ]
+    )
     asr = _local_asr_for_source(local_config, request.source_language)
     for field in LocalAsrConfig.model_fields:
         command.extend(["--" + field.replace("_", "-"), str(getattr(asr, field))])
@@ -637,6 +644,14 @@ def build_local_pipeline_command(
     if not request.keep_background:
         command.append("--mute-background")
     return command
+
+
+def review_source_jobs(workspace: Path) -> Path:
+    """Keep new source jobs with the library and preserve legacy cache boundaries."""
+    workspace = workspace.resolve()
+    if workspace.parent.name == "artifacts":
+        return workspace.parent
+    return workspace / "source-jobs"
 
 
 class Edit(BaseModel):
@@ -1196,10 +1211,19 @@ def create_app(
         if local_runner is not None:
             result = Path(local_runner(request, output, cancel, log))
         else:
-            command = build_local_pipeline_command(local_config, request, output)
             log("Starting local pipeline; outputs are unapproved and preserved in a new attempt.")
             log_path = run_root / f"{output.name}.log"
-            with log_path.open("x", encoding="utf-8") as stream:
+            with (
+                tempfile.NamedTemporaryFile(
+                    mode="w", encoding="utf-8", suffix=".json"
+                ) as config_file,
+                log_path.open("x", encoding="utf-8") as stream,
+            ):
+                json.dump({"artifacts_dir": str(review_source_jobs(paths.job))}, config_file)
+                config_file.flush()
+                command = build_local_pipeline_command(
+                    local_config, request, output, pipeline_config=Path(config_file.name)
+                )
                 process = subprocess.Popen(
                     command, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True
                 )
@@ -2270,10 +2294,71 @@ PAGE = files("maya_dub").joinpath("review_page.html").read_text(encoding="utf-8"
 LIBRARY_PAGE = files("maya_dub").joinpath("library_page.html").read_text(encoding="utf-8")
 
 
-def main() -> None:
-    """Start only on loopback; paths are explicit local operator choices."""
-    import sys
+class ReviewDefaults(BaseModel):
+    """Paths selected by this Mac user for ordinary app launches."""
 
+    model_config = {"extra": "forbid"}
+    job: Path | None = None
+    local_config: Path | None = None
+
+
+def _review_data_dir() -> Path:
+    override = os.environ.get("INDICDUB_DATA_DIR")
+    if override:
+        return Path(override).expanduser().absolute()
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / "IndicDub"
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "indicdub"
+
+
+def _load_review_defaults(path: Path) -> ReviewDefaults:
+    try:
+        defaults = ReviewDefaults.model_validate_json(path.read_bytes())
+    except FileNotFoundError:
+        return ReviewDefaults()
+    if any(value is not None and not value.is_absolute() for _, value in defaults):
+        raise ValueError(f"Saved paths must be absolute in {path}")
+    return defaults
+
+
+def _save_review_defaults(path: Path, defaults: ReviewDefaults) -> None:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        dir=path.parent, mode="w", encoding="utf-8", delete=False
+    ) as stream:
+        temporary = Path(stream.name)
+        try:
+            stream.write(defaults.model_dump_json(indent=2, exclude_none=True) + "\n")
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def _launch_roots() -> tuple[Path, ...]:
+    # The venv lives inside the checkout in the documented install.
+    return tuple(dict.fromkeys((Path.cwd(), Path(sys.prefix).parent)))
+
+
+def _discover_local_profile() -> Path | None:
+    for root in _launch_roots():
+        for name in ("local-web.json", "local-web.example.json"):
+            profile = root / "config" / name
+            if profile.is_file():
+                return profile
+    return None
+
+
+def _legacy_review_workspace() -> Path | None:
+    for root in _launch_roots():
+        job = root / "artifacts" / "review"
+        if any((job / name).is_dir() for name in ("review-ui-runs", "review-ui-uploads")):
+            return job.resolve()
+    return None
+
+
+def main() -> None:
+    """Start only on loopback, using a per-user workspace unless overridden."""
     import uvicorn
 
     from maya_dub.config import discover_env_file, load_env_file
@@ -2282,8 +2367,7 @@ def main() -> None:
     parser.add_argument(
         "--job",
         type=Path,
-        default=Path("artifacts/review"),
-        help="review workspace, created when missing (default: artifacts/review)",
+        help="override the saved or per-user review workspace for this launch",
     )
     parser.add_argument("--request-bundle", type=Path)
     parser.add_argument("--draft", type=Path)
@@ -2304,12 +2388,38 @@ def main() -> None:
         help="check the local profile and exit without inference",
     )
     parser.add_argument(
+        "--save-defaults",
+        action="store_true",
+        help="remember the selected --job and/or --local-config for future launches, then exit",
+    )
+    parser.add_argument(
         "--env-file",
         type=Path,
         help="KEY=VALUE secrets for this server (default: nearest .env)",
     )
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    explicit_job = args.job is not None
+    if args.save_defaults and (args.check_setup or not (explicit_job or args.local_config)):
+        parser.error("--save-defaults requires --job or --local-config and runs by itself")
+    data_dir = _review_data_dir()
+    settings = data_dir / "defaults.json"
+    try:
+        defaults = (
+            _load_review_defaults(settings)
+            if not explicit_job or args.save_defaults
+            else ReviewDefaults()
+        )
+        if args.local_config is not None:
+            args.local_config = args.local_config.expanduser().resolve()
+        elif not explicit_job or args.save_defaults:
+            args.local_config = defaults.local_config
+            if args.local_config is not None and not args.local_config.is_file():
+                print(f"Saved model profile is unavailable: {args.local_config}", file=sys.stderr)
+                args.local_config = None
+            args.local_config = args.local_config or _discover_local_profile()
+    except (OSError, ValueError) as error:
+        parser.error(f"Cannot read the local app settings at {settings}: {error}")
     if args.check_setup:
         if args.local_config is None:
             parser.error("--check-setup requires --local-config")
@@ -2325,12 +2435,37 @@ def main() -> None:
         print("Local paths and Python packages are available. No models were loaded.")
         return
     try:
-        args.job = args.job.expanduser()
-        args.job.mkdir(parents=True, exist_ok=True)
-        if args.local_config is not None:
-            args.local_config = args.local_config.expanduser()
-    except OSError as error:
-        parser.error(f"Cannot create the review workspace: {error}")
+        legacy_job = None
+        if explicit_job:
+            args.job = args.job.expanduser().resolve()
+        elif defaults.job is not None:
+            args.job = defaults.job
+            if not args.job.is_dir():
+                parser.error(
+                    f"Saved workspace {args.job} is unavailable. "
+                    "Restore it or select another with --job."
+                )
+        else:
+            default_job = data_dir / "workspace"
+            legacy_job = _legacy_review_workspace() if not default_job.exists() else None
+            args.job = legacy_job or default_job
+        if args.save_defaults:
+            if explicit_job and not args.job.is_dir():
+                parser.error(f"Workspace {args.job} does not exist. Choose an existing workspace.")
+            if args.local_config is not None:
+                load_local_config(args.local_config)
+            saved_job = args.job if explicit_job else defaults.job or legacy_job
+            _save_review_defaults(
+                settings, ReviewDefaults(job=saved_job, local_config=args.local_config)
+            )
+            print(f"Saved local workspace {args.job} in {settings}")
+            return
+        args.job.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if legacy_job is not None:
+            _save_review_defaults(settings, defaults.model_copy(update={"job": legacy_job}))
+    except (OSError, ValueError) as error:
+        parser.error(f"Cannot set up the review workspace: {error}")
+    print(f"Local workspace: {args.job}", file=sys.stderr)
     env_file = args.env_file or discover_env_file()
     if env_file is not None:
         loaded = load_env_file(env_file)

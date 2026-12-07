@@ -7,6 +7,10 @@ contains the local application, its package metadata, and example configuration.
   paths. Browser requests must not select executables or model directories.
 - Follow the normal pipeline entry points in `src/maya_dub/local_pipeline.py`,
   `src/maya_dub/review_ui.py`, and `src/maya_dub/segment_redub.py`.
+- Use a per-user workspace for ordinary launches. Keep legacy files in place
+  when remembering an existing workspace. For an interface-only smoke test,
+  install `.[review-ui]` with Python 3.11 and run
+  `.venv/bin/python -m maya_dub.review_ui` from the checkout.
 - Keep media operations in FFmpeg and ffprobe. Preserve timestamps relative to
   the original video, saved attempts, and source media.
 - Use Python 3.11, four-space indentation, typed persisted contracts, and Ruff

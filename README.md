@@ -44,7 +44,7 @@ Use a read token from that account, then start the app.
 
 ```sh
 .venv/bin/hf auth login
-.venv/bin/maya-dub-review --local-config config/local-web.example.json
+.venv/bin/maya-dub-review
 ```
 
 Open [the local app](http://127.0.0.1:8000) and expand **Model setup** under
@@ -54,14 +54,13 @@ downloads use safetensors and skip the duplicate PyTorch binary. Demucs may
 download its separation weights on first use.
 
 If you already have model folders, copy `config/local-web.example.json` to
-`config/local-web.json`, edit the paths, and restart with
-`--local-config config/local-web.json`. Relative paths start at the profile's
-directory. Put IndicTrans2 models in regular local folders.
+`config/local-web.json`, edit the paths, and restart the app. Relative paths
+start at the profile's directory. Put IndicTrans2 models in regular local folders.
 
 You can also check the profile or list the language routes from Terminal.
 
 ```sh
-.venv/bin/maya-dub-review --local-config config/local-web.example.json --check-setup
+.venv/bin/maya-dub-review --check-setup
 .venv/bin/maya-dub languages
 ```
 
@@ -76,16 +75,35 @@ You can also check the profile or list the language routes from Terminal.
    then choose **Re-dub saved passages** to render them together.
 5. Download the reviewed preview from the workspace or **Your dubbed videos**.
 
-The app stores uploads, results and reusable source recognition in
-`artifacts/review`. Dubbing the same video into a different language can reuse its
-verified source transcript. For optional wording suggestions, set `GROQ_API_KEY`
-in your local environment or an ignored `.env`. A requested suggestion sends the
-passage, nearby wording, and timing to Groq.
+The app keeps uploads, results and reusable source recognition in your local
+workspace. Dubbing the same video into a different language can reuse its
+verified source transcript. For optional wording suggestions set `GROQ_API_KEY`
+in your local environment or an ignored `.env`. A requested suggestion sends
+the passage, nearby wording, and timing to Groq.
 
 Use this as a local preview. Review translated wording, voice consistency, and
 timing before sharing. A fresh install of the app and its dependencies has been
 checked with a synthetic worker. A full first dub from freshly downloaded
 weights across the entire pipeline still needs verification.
+
+## Reopen your local library
+
+Start the app with `.venv/bin/maya-dub-review` each time. On macOS the default
+workspace is `~/Library/Application Support/IndicDub/workspace`. Each Mac user
+has their own library.
+
+If you used the previous default `artifacts/review`, start the updated app
+from that checkout once to remember it. If you used a custom workspace, save
+its path once.
+
+```sh
+.venv/bin/maya-dub-review --job /path/to/existing/workspace --save-defaults
+```
+
+Include `--local-config /path/to/local-config.json` to remember a custom model
+profile too. The command saves the paths and exits. Your existing media stays
+in its current location. Add `--job` without `--save-defaults` to use another
+workspace for just one launch.
 
 ## Code layout
 
