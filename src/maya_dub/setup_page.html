@@ -17,6 +17,9 @@ button:disabled{cursor:wait;opacity:.55}.card{background:#fff;border:1px solid #
 .hint{color:#4c625d}.command{background:#f4f8f5;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 8px}
 .folder{display:block;overflow-wrap:anywhere;margin:4px 0 10px}summary{cursor:pointer;font-weight:650}
 .model-row{border-top:1px solid #dce7e2;padding:9px 0}.model-row[open] summary{margin-bottom:8px}
+.model-state{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:650;color:#6a480b;background:#fff1d5}
+.model-state[data-state="present"]{color:#185d4e;background:#edf7f1}
+.model-state[data-state="elsewhere"]{color:#2e4e73;background:#eaf2fa}
 #setup-guide{margin-top:14px}li+li{margin-top:6px}
 @media(max-width:740px){.columns{grid-template-columns:1fr}nav,main{padding-left:16px;padding-right:16px}}
 </style>
@@ -116,40 +119,37 @@ async function loadCommands(){
     container.textContent='Could not load model commands. Refresh to try again.';
   }
 }
-function showMissingModels(models){
-  const intro=element('section');
-  intro.append(element('h3','Models that need setup'));
-  for(const model of models){
-    const section=element('details');
-    section.className='model-row';
-    const state=model.found_path?'Found elsewhere':model.needs_local_copy?'Needs a local copy':'Needs files or configuration';
-    section.append(element('summary',`${model.name} · ${state}`));
-    addFolder(section,'Expected folder',model.expected_path);
-    if(model.found_path){
-      addFolder(section,'Found elsewhere',model.found_path);
-      const action=model.needs_local_copy
-        ? 'Copy the model files into the expected folder as regular files, then check again.'
-        : `To reuse this folder in place, set ${model.field} in your local model profile, then restart IndicDub.`;
-      section.append(element('p',action));
-    }else{
-      const action=model.needs_local_copy
-        ? 'Use a folder with regular model files and check again.'
-        : model.command
-          ? 'Use the download command from Setup commands, then check model locations again.'
-          : 'Set a local model folder in your profile and restart the app.';
-      section.append(element('p',action));
-    }
-    intro.append(section);
+function locationAction(model){
+  if(model.found_path){
+    return model.needs_local_copy
+      ? 'Copy the model files into the expected folder as regular files, then check again.'
+      : `To reuse this folder in place, set ${model.field} in your local model profile, then restart IndicDub.`;
   }
-  guide.append(intro);
+  if(model.needs_local_copy)return 'Use a folder with regular model files in your profile, then restart IndicDub.';
+  if(model.can_download)return 'Use the download command from Setup commands, then check model locations again.';
+  return 'Set a local model folder in your profile and restart the app.';
 }
-function showInstalled(models){
-  if(!models.length)return;
-  const details=element('details');
-  details.className='model-row';
-  details.append(element('summary','Installed model locations'));
-  for(const model of models)addFolder(details,model.name,model.location);
-  guide.append(details);
+function showLocations(models,openRows){
+  for(const model of models){
+    const row=element('details');
+    row.className='model-row';
+    row.dataset.model=model.field;
+    row.open=openRows.has(model.field);
+    const state=model.found_path?'elsewhere':model.status;
+    const labels={present:'Ready',elsewhere:'Found elsewhere',linked:'Needs a local copy',missing:'Needs files',unconfigured:'Needs configuration'};
+    const summary=element('summary');
+    const tag=element('span',labels[state]);
+    tag.className='model-state';
+    tag.dataset.state=state;
+    summary.append(element('span',model.name),tag);
+    row.append(summary);
+    addFolder(row,state==='present'?'Installed folder':'Expected folder',model.expected_path);
+    if(state!=='present'){
+      addFolder(row,'Found elsewhere',model.found_path);
+      row.append(element('p',locationAction(model)));
+    }
+    guide.append(row);
+  }
 }
 async function verifyAccess(){
   accessCheck.disabled=true;
@@ -191,33 +191,23 @@ async function recheck(){
     const response=await fetch('/api/local/setup?locations=true',{cache:'no-store'});
     if(!response.ok)throw Error();
     const setup=await response.json();
+    const openRows=new Set([...guide.querySelectorAll('details[open]')].map(row=>row.dataset.model));
     guide.replaceChildren();
     if(!setup.configured){
+      status.textContent='Choose a model profile.';
+    }else if(setup.runtime_issues.length){
+      status.textContent='Runtime setup needs attention.';
       const section=element('section');
-      section.append(element('h3','Choose a model profile'));
-      section.append(element('p','Start IndicDub from the cloned project with the example profile.'));
+      section.append(element('h3','Finish installing the app'));
+      const items=element('ul');
+      items.append(...setup.runtime_issues.map(issue=>element('li',issue)));
+      section.append(items,element('p','Follow the installation steps in the README.'));
       guide.append(section);
     }else{
-      if(setup.runtime_issues.length){
-        const section=element('section');
-        section.append(element('h3','Finish installing the app'));
-        const items=element('ul');
-        items.append(...setup.runtime_issues.map(issue=>element('li',issue)));
-        section.append(items,element('p','Follow the installation steps in the README.'));
-        guide.append(section);
-      }
-      if(setup.models.length)showMissingModels(setup.models);
-      if(!setup.models.length&&!setup.runtime_issues.length){
-        const section=element('section');
-        section.append(element('h3','Ready to dub'));
-        const back=element('a','Create a dub');
-        back.href='/';
-        section.append(back);
-        guide.append(section);
-      }
-      showInstalled(setup.installed);
+      const ready=setup.locations.filter(model=>model.status==='present').length;
+      status.textContent=ready===setup.locations.length?'Ready to dub':`${ready} of ${setup.locations.length} models ready`;
     }
-    status.textContent='';
+    showLocations(setup.locations,openRows);
   }catch{
     status.textContent='Setup check failed. Try again.';
   }finally{

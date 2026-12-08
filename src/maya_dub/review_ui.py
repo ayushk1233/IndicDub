@@ -1820,7 +1820,13 @@ def create_app(
     @app.get("/api/local/setup")
     def local_setup(locations: bool = False) -> dict[str, Any]:
         if local_config is None:
-            return {"configured": False}
+            result: dict[str, Any] = {"configured": False}
+            if locations:
+                result["locations"] = [
+                    {"name": model.name, "field": model.field, "status": "unconfigured"}
+                    for model in MODEL_SETUP
+                ]
+            return result
         models = local_model_setup(
             local_config, discover_from=paths.local_config if locations else None
         )
@@ -1855,6 +1861,18 @@ def create_app(
                 }
             )
         if locations:
+            result["locations"] = [
+                {
+                    "name": model["name"],
+                    "field": model["field"],
+                    "status": model["status"],
+                    "expected_path": model["expected_path"],
+                    "found_path": model["found_path"],
+                    "needs_local_copy": model["needs_local_copy"],
+                    "can_download": bool(model["download_args"]),
+                }
+                for model in models
+            ]
             result["installed"] = [
                 {"name": model["name"], "location": model["expected_path"]}
                 for model in models
