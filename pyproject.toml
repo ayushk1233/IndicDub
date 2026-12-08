@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "maya-dub"
 version = "0.1.0"
-description = "Reviewed, file-based Indic-to-English video dubbing with Maya"
+description = "IndicDub local video dubbing and review"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = ["pydantic>=2.10,<3", "PyYAML>=6.0.2,<7", "Pillow>=10,<13"]
@@ -42,6 +42,8 @@ indic = [
 ]
 
 [project.scripts]
+indicdub = "maya_dub.cli:main"
+indicdub-review = "maya_dub.review_ui:main"
 maya-dub = "maya_dub.cli:main"
 maya-dub-review = "maya_dub.review_ui:main"
 

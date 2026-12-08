@@ -569,7 +569,7 @@ voices is not supported yet.</p>
 build; the full product will let you choose any evaluated source→target pair
 (for example Bengali→Hindi or Tamil→Telugu).</p></section>
 <section><h2>Jobs</h2>{jobs}</section>"""
-    return _page("Maya dub", body)
+    return _page("IndicDub", body)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -883,7 +883,7 @@ def make_server(
 
 def serve(config: AppConfig, host: str = "127.0.0.1", port: int = 8765) -> None:
     server = make_server(config, host, port)
-    print(f"Maya dub web app: http://{host}:{server.server_port}")
+    print(f"IndicDub: http://{host}:{server.server_port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -11,11 +11,13 @@ contains the local application, its package metadata, and example configuration.
   when remembering an existing workspace. For an interface-only smoke test,
   install `.[review-ui]` with Python 3.11 and run
   `.venv/bin/python -m maya_dub.review_ui` from the checkout.
+- Keep model diagnostics on the Setup page. Use path-free browser responses
+  and resolve model download destinations from the operator's profile in Terminal.
 - Keep media operations in FFmpeg and ffprobe. Preserve timestamps relative to
   the original video, saved attempts, and source media.
 - Use Python 3.11, four-space indentation, typed persisted contracts, and Ruff
   lint and format checks. Verify the installed CLI outside the checkout with
-  `maya-dub --help` and `maya-dub doctor --json`. Use synthetic media and a fake
+  `indicdub --help` and `indicdub doctor --json`. Use synthetic media and a fake
   worker for offline web smoke tests.
 - Keep model weights, recordings, generated artifacts, local profiles, and
   credentials out of Git. Use the example profile for distributable defaults.

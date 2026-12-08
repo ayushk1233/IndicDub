@@ -44,12 +44,12 @@ Use a read token from that account, then start the app.
 
 ```sh
 .venv/bin/hf auth login
-.venv/bin/maya-dub-review
+.venv/bin/indicdub-review
 ```
 
-Open [the local app](http://127.0.0.1:8000) and expand **Model setup** under
-**Progress**. It checks the local files and provides a pinned Terminal command for
-each missing model. Run the commands and click **Check again**. IndicTrans2
+Open [the local app](http://127.0.0.1:8000) and open **Setup** if you need to install models. It lists the downloads you
+still need and provides commands to run in Terminal. Click **Check again**
+after downloading. IndicTrans2
 downloads use safetensors and skip the duplicate PyTorch binary. Demucs may
 download its separation weights on first use.
 
@@ -60,8 +60,8 @@ start at the profile's directory. Put IndicTrans2 models in regular local folder
 You can also check the profile or list the language routes from Terminal.
 
 ```sh
-.venv/bin/maya-dub-review --check-setup
-.venv/bin/maya-dub languages
+.venv/bin/indicdub-review --check-setup
+.venv/bin/indicdub languages
 ```
 
 ## Make and review a preview
@@ -88,7 +88,7 @@ weights across the entire pipeline still needs verification.
 
 ## Reopen your local library
 
-Start the app with `.venv/bin/maya-dub-review` each time. On macOS the default
+Start the app with `.venv/bin/indicdub-review` each time. On macOS the default
 workspace is `~/Library/Application Support/IndicDub/workspace`. Each Mac user
 has their own library.
 
@@ -97,7 +97,7 @@ from that checkout once to remember it. If you used a custom workspace, save
 its path once.
 
 ```sh
-.venv/bin/maya-dub-review --job /path/to/existing/workspace --save-defaults
+.venv/bin/indicdub-review --job /path/to/existing/workspace --save-defaults
 ```
 
 Include `--local-config /path/to/local-config.json` to remember a custom model

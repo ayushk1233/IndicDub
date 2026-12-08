@@ -3,29 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maya Dub</title>
+<title>IndicDub</title>
 <style>
 :root{color-scheme:light;--ink:#172b2a;--muted:#637773;--accent:#0d7861;--line:#dce7e2;--pale:#edf7f1;--warn:#fff4dd}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f6f8f5;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1160px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--accent);color:white;font-weight:800}.brand{font-weight:750;font-size:18px}.local{margin-left:auto;font-size:12px;color:var(--muted);background:#f1f5f2;padding:5px 10px;border-radius:20px}main{max-width:1160px;margin:auto;padding:36px 24px 70px}.eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0 10px}h2{font-size:20px;letter-spacing:-.02em;margin:0 0 4px}h3{font-size:15px;margin:0}.intro{color:var(--muted);max-width:680px;margin:0 0 25px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:23px;box-shadow:0 4px 20px #1b40350a}.card+.card{margin-top:20px}.sub{color:var(--muted);margin:3px 0 20px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:650;margin:15px 0 5px}input[type=text],select,textarea{display:block;width:100%;border:1px solid #c9d9d1;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:88px;resize:vertical}.hint{font-size:13px;color:var(--muted);margin:5px 0}.check{display:flex;gap:9px;align-items:flex-start;font-weight:450;margin:12px 0}.check input{margin-top:5px;accent-color:var(--accent)}.permissions{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:3px 13px;margin:16px 0}.button,button{border:0;border-radius:9px;padding:11px 17px;background:var(--accent);color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf4ef;color:#185d4e;border:1px solid #d2e6d9}.small{padding:8px 11px;font-size:13px}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.message{padding:11px 13px;border-radius:9px;background:var(--warn);margin:14px 0;color:#795019;font-size:13px}.message:empty{display:none}.step{display:flex;align-items:center;gap:8px;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:#a4b6ae}.dot.active{background:#0d9b76}.status-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:13px/1.5 ui-monospace,monospace;margin:12px 0;max-height:230px;overflow:auto}video{width:100%;aspect-ratio:16/9;background:#122b27;border-radius:10px;display:block}video:not([src]){display:none}.empty{display:grid;place-items:center;aspect-ratio:16/9;border:1px dashed #cbdcd3;border-radius:10px;color:var(--muted);background:#f9fbf9;text-align:center;padding:20px}.review-area{margin-top:20px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare h3{margin:0 0 8px}.section-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.badge{font-size:12px;color:#9a5d09;background:#fff3d6;border-radius:20px;padding:4px 9px;white-space:nowrap}.segments{margin-top:10px}.segment{border-top:1px solid var(--line);padding:15px 0}.segment p{margin:7px 0;color:#405b54}.segment .details{font-size:13px;color:var(--muted)}.flags{font-size:13px;background:#fff8e9;padding:8px 10px;border-radius:8px}.prereqs{font-size:13px;color:var(--muted);white-space:pre-wrap}.divider{height:1px;background:var(--line);margin:18px 0}.progress-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.percent{font:750 32px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.meter{height:9px;border-radius:99px;background:#e6efe9;overflow:hidden;margin:13px 0 6px}.meter span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0d7861,#42bd93);transition:width .12s linear}.transcript-line{border-top:1px solid var(--line);padding:10px 0;font-size:14px;color:#405b54}.transcript-line .stamp{display:inline-block;min-width:108px;color:var(--muted);font:12px/1.5 ui-monospace,monospace}.transcript-line p{margin:4px 0 0}.bar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}.bar-actions .local{margin-left:0}.navlink{font-size:13px;font-weight:650;color:var(--accent);text-decoration:none;background:#eef6f1;padding:6px 11px;border-radius:20px}.navlink:hover{background:#e2f1e8}@media(max-width:760px){main{padding:25px 16px}.bar{padding:14px 16px}.layout,.compare{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:0}.card{padding:18px}}
 </style>
-<style>
-.setup summary{cursor:pointer;font-weight:700}
-.setup-model{border-top:1px solid var(--line);padding:8px 0}
-.setup-model[open] summary{margin-bottom:5px}
-.setup-command{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8f5;padding:10px;border-radius:8px}
-.setup ul,.setup ol{padding-left:22px}
-.setup-path{overflow-wrap:anywhere}
-</style>
 </head>
 <body>
-<header><div class="bar"><div class="brand-icon">M</div><div class="brand">Maya Dub</div><div class="bar-actions"><a class="navlink" href="/library">Your dubbed videos</a><div class="local">Local workspace</div></div></div></header>
+<header><div class="bar"><div class="brand-icon" aria-hidden="true">I</div><div class="brand">IndicDub</div><div class="bar-actions"><a class="navlink" href="/library">Your dubbed videos</a><a class="navlink" href="/setup">Setup</a></div></div></header>
 <main>
 <div class="eyebrow">Your dubbing workspace</div><h1>Make your voice travel.</h1><p class="intro">Create a review preview in another language, then listen and check the wording before sharing.</p>
 <div class="layout">
 <div>
 <section class="card" aria-labelledby="new-title"><h2 id="new-title">Create a dub</h2><p class="sub">Choose a local video and the languages for your preview.</p>
 <form id="local-form">
-<label for="video-file">Choose a video</label><input id="video-file" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.m4v"><p class="hint">The file is copied into your local workspace. You can also enter a local path below.</p><label for="video-path">Video file path</label><input id="video-path" type="text" placeholder="/Users/you/Videos/video.mp4" autocomplete="off" required><button type="button" id="delete-video" class="secondary small">Delete uploaded video</button><p class="hint">Deleting the uploaded video removes its saved transcript cache. Existing previews and their source files remain in the workspace.</p>
+<label for="video-file">Choose a video</label><input id="video-file" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.m4v"><p class="hint">The file is copied into your local workspace. You can also enter a local path below.</p><label for="video-path">Video file path</label><input id="video-path" type="text" placeholder="Path to a video on this Mac" autocomplete="off" required><button type="button" id="delete-video" class="secondary small">Delete uploaded video</button><p class="hint">Deleting the uploaded video removes its saved transcript cache. Existing previews and their source files remain in the workspace.</p>
 <div class="row"><div><label for="source-language">Source language (optional)</label><select id="source-language" aria-describedby="source-language-hint source-language-warning"></select><p class="hint" id="source-language-hint">Automatic detection can make mistakes; check the source transcript.</p><p class="hint" id="source-language-warning"><strong>Urdu transcription is currently unavailable.</strong> If auto-detection selects Urdu for a Hindi video, choose Hindi here and retry.</p></div><div><label for="target-language">Dub language</label><select id="target-language" required></select></div></div>
 <p class="hint">After the first dub, the saved source transcript can be reused when you choose another target language.</p>
 <label class="check"><input id="keep-background" type="checkbox" checked><span>Keep the original background sound</span></label>
@@ -34,14 +26,6 @@
 </form></section>
 </div><div>
 <section class="card"><h2>Progress</h2><p class="sub">Your current operation and its latest updates.</p><div class="progress-top"><div class="step"><span id="status-dot" class="dot"></span><span id="status-heading">Ready when you are</span></div><div class="percent" id="percent">0.00%</div></div><div class="meter" aria-hidden="true"><span id="meter-fill"></span></div><pre id="status" class="status-text">No operation running.</pre><div class="buttons"><button type="button" id="cancel" class="secondary small" disabled>Request interruption</button><button type="button" id="retry" class="secondary small" disabled>Retry operation</button></div>
-<div class="divider"></div>
-<details id="model-setup" class="setup">
-  <summary>Model setup <span id="setup-count" class="hint"></span></summary>
-  <p class="hint">Check for weights already on this Mac. The check reads local files without loading or downloading a model.</p>
-  <button type="button" id="setup-check" class="secondary small">Check again</button>
-  <p id="setup-status" class="hint" role="status">Checking…</p>
-  <div id="setup-guide"></div>
-</details>
 </section>
 </div></div>
 <div class="review-area">
@@ -70,91 +54,6 @@ $('delete-video').onclick=async()=>{const video=$('video-path').value.trim();if(
 $('video-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;uploading=true;syncStart();display('local-message','Copying video into your local workspace…');try{const r=await fetch('/api/local/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(file.name)},body:file});const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Unable to copy video');$('video-path').value=data.video_path;display('local-message','Video ready.');}catch(err){display('local-message',err.message)}finally{uploading=false;syncStart()}});
 get('/api/local/config').then(data=>{localEnabled=!!data.enabled;englishAsrConfigured=!!data.english_asr_configured;languageNames.auto='Detect automatically';setOptions($('source-language'),['auto',...(data.source_languages||[])],'auto');setOptions($('target-language'),data.target_languages||[],'hi');display('local-message',data.enabled?'':(data.message||'Local dubbing is not configured.'));syncStart()}).catch(()=>{display('local-message','Local dubbing is not configured.');syncStart()});
 $('local-form').addEventListener('submit',async e=>{e.preventDefault();display('local-message','');resetProgress();$('transcript-wrap').hidden=true;$('review-wrap').hidden=true;try{await post('/api/local/run',{video_path:$('video-path').value.trim(),source_language:$('source-language').value,target_language:$('target-language').value,keep_background:$('keep-background').checked,execute_metal:$('execute-metal').checked});display('local-message','Run requested. Progress will appear here.')}catch(err){display('local-message',err.message)}});
-function setupText(tag,text){
-  const element=document.createElement(tag);
-  element.textContent=text;
-  return element;
-}
-function setupCommand(command){
-  const block=document.createElement('div');
-  const text=setupText('pre',command);
-  text.className='setup-command';
-  const copy=setupText('button','Copy command');
-  copy.type='button';
-  copy.className='secondary small';
-  copy.onclick=async()=>{
-    try{
-      await navigator.clipboard.writeText(command);
-      display('setup-status','Command copied.');
-    }catch{
-      display('setup-status','Select the command above to copy it.');
-    }
-  };
-  block.append(text,copy);
-  return block;
-}
-function setupModel(model){
-  const row=document.createElement('details');
-  const labels={present:'Found',missing:'Files missing',unconfigured:'Needs configuration',linked:'Needs a local copy'};
-  row.className='setup-model';
-  row.append(setupText('summary',`${model.name} · ${labels[model.status]}`));
-  if(model.path){
-    const path=setupText('p',model.path);
-    path.className='hint setup-path';
-    row.append(path);
-  }
-  if(model.status==='present')return row;
-  const link=setupText('a',model.gated?'Open Hugging Face to request access':'View model on Hugging Face');
-  link.href=model.url;
-  link.target='_blank';
-  link.rel='noopener noreferrer';
-  row.append(link);
-  if(model.missing.length)row.append(setupText('p',`Missing files: ${model.missing.join(', ')}`));
-  if(model.command){
-    row.append(setupCommand(model.command));
-  }else{
-    row.append(setupText('p',`Set ${model.field} to a local model directory in your app profile, then restart the app. See the README for the example profile.`));
-  }
-  return row;
-}
-async function checkModelSetup(){
-  $('setup-check').disabled=true;
-  display('setup-status','Checking…');
-  const guide=$('setup-guide');
-  try{
-    const setup=await get('/api/local/setup');
-    guide.replaceChildren();
-    if(!setup.configured){
-      display('setup-count','· profile needed');
-      display('setup-status','Start the app from the clone with a local model profile.');
-      guide.append(setupCommand('.venv/bin/maya-dub-review --local-config config/local-web.example.json'));
-      return;
-    }
-    const found=setup.models.filter(model=>model.status==='present').length;
-    display('setup-count',`· ${found} of ${setup.models.length} found`);
-    display('setup-status','');
-    if(setup.runtime_issues.length){
-      const list=document.createElement('ul');
-      list.append(...setup.runtime_issues.map(issue=>setupText('li',issue)));
-      guide.append(setupText('h3','Runtime setup'),list);
-    }
-    if(setup.models.some(model=>model.status!=='present')){
-      const steps=document.createElement('ol');
-      steps.append(setupText('li','Open each missing model below. For gated models, sign in and accept the repository terms.'));
-      const login=setupText('li','Sign in from Terminal if you need gated downloads.');
-      login.append(setupCommand(setup.login_command));
-      steps.append(login,setupText('li','Run each missing model’s download command in Terminal, then choose Check again.'));
-      guide.append(steps);
-    }
-    guide.append(...setup.models.map(setupModel));
-  }catch(error){
-    display('setup-status',`Could not check model setup. ${error.message}`);
-  }finally{
-    $('setup-check').disabled=false;
-  }
-}
-$('setup-check').onclick=checkModelSetup;
-checkModelSetup();
 function showPlayer(kind,url){
   const player=$(kind+'-player'),empty=$(kind+'-empty');
   if(!url){

@@ -230,7 +230,7 @@ def _unit_float(value: str) -> float:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="maya-dub", description="Reviewed Indic-to-English dubbing with Maya 2 Native."
+        prog="indicdub", description="Local video dubbing and review with IndicDub."
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     parser.add_argument("--config", type=Path, help="explicit YAML configuration file")

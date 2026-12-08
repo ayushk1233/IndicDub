@@ -14,7 +14,6 @@ import json
 import os
 import platform
 import re
-import shlex
 import shutil
 import signal
 import subprocess
@@ -415,7 +414,7 @@ def _model_file_present(path: Path) -> bool:
 
 
 def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
-    """Describe the pinned profiles using local file checks and inert shell commands."""
+    """Inspect local model files and prepare arguments for the terminal downloader."""
     models = []
     for model in MODEL_SETUP:
         profile = config.english_asr if model.field.startswith("english_asr.") else config
@@ -459,9 +458,9 @@ def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
             status = "linked"
         else:
             status = "missing" if missing else "present"
-        command = None
+        download_args = None
         if status == "missing" and configured_dir and revision is not None:
-            args = [
+            download_args = [
                 _setup_hf_cli(config),
                 "download",
                 model.repo,
@@ -471,8 +470,7 @@ def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
                 str(path),
             ]
             if model.translation:
-                args.extend(["--exclude", "pytorch_model.bin"])
-            command = shlex.join(args)
+                download_args.extend(["--exclude", "pytorch_model.bin"])
         models.append(
             {
                 "field": model.field,
@@ -482,13 +480,13 @@ def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
                 "path": str(path) if path is not None else None,
                 "status": status,
                 "missing": missing,
-                "command": command,
+                "download_args": download_args,
             }
         )
     return models
 
 
-def local_runtime_issues(config: LocalConfig) -> list[str]:
+def local_runtime_issues(config: LocalConfig, *, show_paths: bool = True) -> list[str]:
     """Check interpreters and tools without loading models or touching Metal."""
     issues = [
         f"Install {tool} and put it on PATH."
@@ -497,7 +495,7 @@ def local_runtime_issues(config: LocalConfig) -> list[str]:
     ]
     mac_version = platform.mac_ver()[0]
     if platform.machine() != "arm64" or not mac_version:
-        issues.append("The local Maya setup requires a native Apple Silicon macOS environment.")
+        issues.append("Local dubbing requires a native Apple Silicon macOS environment.")
     elif int(mac_version.split(".", 1)[0]) < 26:
         issues.append("This setup uses an MLX wheel that requires macOS 26 or later.")
 
@@ -519,8 +517,9 @@ def local_runtime_issues(config: LocalConfig) -> list[str]:
         ("pipeline_python", config.pipeline_python, pipeline),
         ("translation_python", config.translation_python or config.pipeline_python, translation),
     ):
+        location = f" ({executable})" if show_paths else ""
         if not executable.is_file() or not os.access(executable, os.X_OK):
-            issues.append(f"Set {label} to the Python executable in its environment: {executable}")
+            issues.append(f"Set {label} to the Python executable in its environment{location}.")
             continue
         try:
             probe = subprocess.run(
@@ -540,7 +539,7 @@ def local_runtime_issues(config: LocalConfig) -> list[str]:
             )
             missing = json.loads(probe.stdout)
         except (OSError, subprocess.SubprocessError, ValueError):
-            issues.append(f"Could not check dependencies in {label}: {executable}")
+            issues.append(f"Could not check dependencies in {label}{location}.")
         else:
             if missing:
                 issues.append(f"Install these packages in {label}: {', '.join(missing)}")
@@ -1551,7 +1550,7 @@ def create_app(
         )
         return str(final_dest)
 
-    app = FastAPI(title="Maya Dub Review", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="IndicDub", docs_url=None, redoc_url=None, openapi_url=None)
     thumbnail_workers = asyncio.Semaphore(2)
     groq_proposal_lock = asyncio.Lock()
     app.state.controller = controller
@@ -1581,6 +1580,10 @@ def create_app(
     @app.get("/library", response_class=HTMLResponse)
     async def library_page() -> str:
         return LIBRARY_PAGE
+
+    @app.get("/setup", response_class=HTMLResponse)
+    async def setup_page() -> str:
+        return SETUP_PAGE
 
     @app.get("/api/library")
     async def library() -> dict[str, Any]:
@@ -1709,9 +1712,24 @@ def create_app(
             return {"configured": False}
         return {
             "configured": True,
-            "models": local_model_setup(local_config),
-            "runtime_issues": local_runtime_issues(local_config),
-            "login_command": shlex.join([_setup_hf_cli(local_config), "auth", "login"]),
+            "models": [
+                {
+                    "name": model["name"],
+                    "url": model["url"],
+                    "gated": model["gated"],
+                    "command": (
+                        f".venv/bin/indicdub-review --download-model {model['field']}"
+                        if model["download_args"]
+                        else None
+                    ),
+                }
+                for model in local_model_setup(local_config)
+                if model["status"] != "present"
+                and not (
+                    model["status"] == "unconfigured" and model["field"].startswith("english_asr.")
+                )
+            ],
+            "runtime_issues": local_runtime_issues(local_config, show_paths=False),
         }
 
     @app.get("/api/local/config")
@@ -2292,6 +2310,7 @@ def create_app(
 
 PAGE = files("maya_dub").joinpath("review_page.html").read_text(encoding="utf-8")
 LIBRARY_PAGE = files("maya_dub").joinpath("library_page.html").read_text(encoding="utf-8")
+SETUP_PAGE = files("maya_dub").joinpath("setup_page.html").read_text(encoding="utf-8")
 
 
 class ReviewDefaults(BaseModel):
@@ -2363,7 +2382,7 @@ def main() -> None:
 
     from maya_dub.config import discover_env_file, load_env_file
 
-    parser = argparse.ArgumentParser(description="Run the local Maya dub review interface")
+    parser = argparse.ArgumentParser(description="Run the local IndicDub web app")
     parser.add_argument(
         "--job",
         type=Path,
@@ -2382,15 +2401,21 @@ def main() -> None:
     parser.add_argument("--ambient-wav", type=Path)
     parser.add_argument("--derived-root", type=Path)
     parser.add_argument("--local-config", type=Path)
-    parser.add_argument(
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument(
         "--check-setup",
         action="store_true",
         help="check the local profile and exit without inference",
     )
-    parser.add_argument(
+    action.add_argument(
         "--save-defaults",
         action="store_true",
         help="remember the selected --job and/or --local-config for future launches, then exit",
+    )
+    action.add_argument(
+        "--download-model",
+        choices=[model.field for model in MODEL_SETUP],
+        help="download one pinned model into the configured folder, then exit",
     )
     parser.add_argument(
         "--env-file",
@@ -2400,8 +2425,8 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     explicit_job = args.job is not None
-    if args.save_defaults and (args.check_setup or not (explicit_job or args.local_config)):
-        parser.error("--save-defaults requires --job or --local-config and runs by itself")
+    if args.save_defaults and not (explicit_job or args.local_config):
+        parser.error("--save-defaults requires --job or --local-config")
     data_dir = _review_data_dir()
     settings = data_dir / "defaults.json"
     try:
@@ -2420,6 +2445,26 @@ def main() -> None:
             args.local_config = args.local_config or _discover_local_profile()
     except (OSError, ValueError) as error:
         parser.error(f"Cannot read the local app settings at {settings}: {error}")
+    if args.download_model:
+        if args.local_config is None:
+            parser.error("--download-model requires a local model profile")
+        try:
+            model = next(
+                model
+                for model in local_model_setup(load_local_config(args.local_config))
+                if model["field"] == args.download_model
+            )
+            if model["status"] == "present":
+                print(f"{model['name']} is already available.")
+                return
+            if model["download_args"] is None:
+                parser.error(f"Set {model['field']} to a regular local directory in your profile.")
+            result = subprocess.run(model["download_args"], check=False)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        if result.returncode:
+            raise SystemExit(result.returncode)
+        return
     if args.check_setup:
         if args.local_config is None:
             parser.error("--check-setup requires --local-config")

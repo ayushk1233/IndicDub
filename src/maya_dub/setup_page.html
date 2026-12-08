@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup · IndicDub</title>
+<style>
+:root{color-scheme:light;color:#172b2a;background:#f6f8f5;font:15px/1.5 system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dce7e2}
+nav,main{max-width:800px;margin:auto;padding:20px 24px}nav{display:flex;align-items:center;justify-content:space-between}
+main{padding-top:36px}h1,h2,p{margin-top:0}h1{font-size:32px;letter-spacing:-.035em;margin-bottom:12px}
+h2{font-size:18px;margin-bottom:8px}a{color:#0d6d58}.brand{font-size:18px;font-weight:750;text-decoration:none;color:inherit}
+button{font:inherit;font-weight:650;cursor:pointer;border-radius:9px;padding:7px 11px;border:1px solid #d2e6d9;background:#edf4ef;color:#185d4e}
+button:disabled{cursor:wait;opacity:.55}.card{background:#fff;border:1px solid #dce7e2;border-radius:16px;padding:24px;margin-bottom:18px}
+.card:last-child{margin-bottom:0}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.hint{color:#4c625d}.command{background:#f4f8f5;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 8px}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="/">IndicDub</a><a href="/">Back to workspace</a></nav></header>
+<main>
+  <h1>Set up dubbing</h1>
+  <div id="setup-guide"></div>
+  <div class="actions"><button type="button" id="setup-check">Check again</button><span id="setup-status" class="hint" role="status">Checking this Mac…</span></div>
+</main>
+<script>
+const guide=document.getElementById('setup-guide');
+const check=document.getElementById('setup-check');
+const status=document.getElementById('setup-status');
+function element(tag,text){
+  const node=document.createElement(tag);
+  if(text)node.textContent=text;
+  return node;
+}
+function card(title){
+  const section=element('section');
+  section.className='card';
+  section.append(element('h2',title));
+  return section;
+}
+function addCommand(section,command){
+  const text=element('pre',command);
+  text.className='command';
+  const copy=element('button','Copy command');
+  copy.type='button';
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(command);
+      status.textContent='Command copied.';
+    }catch{
+      status.textContent='Select the command text to copy it.';
+    }
+  };
+  section.append(text,copy);
+}
+function showMissingModels(models){
+  const intro=card('Download missing models');
+  intro.append(element('p','Run the commands in Terminal from the IndicDub folder. If you use a custom profile, pass the same --local-config option.'));
+  if(models.some(model=>model.gated)){
+    intro.append(element('p','Open the gated model pages below, accept their terms, and sign in from Terminal.'));
+    addCommand(intro,'.venv/bin/hf auth login');
+  }
+  guide.append(intro);
+  for(const model of models){
+    const section=card(model.name);
+    const link=element('a',model.gated?'Request access on Hugging Face':'View model on Hugging Face');
+    link.href=model.url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    section.append(link);
+    if(model.command){
+      addCommand(section,model.command);
+    }else{
+      section.append(element('p','Set a local model folder in your profile and restart the app. The README has the full setup steps.'));
+    }
+    guide.append(section);
+  }
+}
+async function recheck(){
+  check.disabled=true;
+  status.textContent='Checking this Mac…';
+  try{
+    const response=await fetch('/api/local/setup',{cache:'no-store'});
+    if(!response.ok)throw Error();
+    const setup=await response.json();
+    guide.replaceChildren();
+    if(!setup.configured){
+      const section=card('Choose a model profile');
+      section.append(element('p','Start IndicDub from the cloned project with the example profile.'));
+      addCommand(section,'.venv/bin/indicdub-review --local-config config/local-web.example.json');
+      guide.append(section);
+    }else{
+      if(setup.runtime_issues.length){
+        const section=card('Finish installing the app');
+        const items=element('ul');
+        items.append(...setup.runtime_issues.map(issue=>element('li',issue)));
+        section.append(items,element('p','Follow the installation steps in the README.'));
+        guide.append(section);
+      }
+      if(setup.models.length)showMissingModels(setup.models);
+      if(!setup.models.length&&!setup.runtime_issues.length){
+        const section=card('Ready to dub');
+        const back=element('a','Create a dub');
+        back.href='/';
+        section.append(back);
+        guide.append(section);
+      }
+    }
+    status.textContent='';
+  }catch{
+    status.textContent='Setup check failed. Try again.';
+  }finally{
+    check.disabled=false;
+  }
+}
+check.onclick=recheck;
+recheck();
+</script>
+</body>
+</html>
