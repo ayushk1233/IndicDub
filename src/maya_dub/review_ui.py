@@ -307,6 +307,7 @@ class ModelSetup:
     name: str
     repo: str
     files: tuple[str, ...]
+    folder: str
     revision: str | None = None
     gated: bool = False
     translation: bool = False
@@ -319,6 +320,7 @@ MODEL_SETUP = (
         "Indic speech recognition",
         "bodhan-ai/indic-transcribe-flex",
         ("config.json", "model.safetensors", "indic_transcribe.py"),
+        "bodhan",
         gated=True,
     ),
     ModelSetup(
@@ -326,6 +328,7 @@ MODEL_SETUP = (
         "Indic speech recognition fallback",
         "ai4bharat/indic-conformer-600m-multilingual",
         ("config.json", "assets/encoder.onnx", "assets/ctc_decoder.onnx"),
+        "indicconformer",
         gated=True,
     ),
     ModelSetup(
@@ -333,6 +336,7 @@ MODEL_SETUP = (
         "English speech recognition",
         "ARTPARK-IISc/SraVaani-1.0",
         ("config.json", "model-asr.fp16.ts", "preproc.pt", "tokenizer.model"),
+        "sravaani",
         gated=True,
     ),
     ModelSetup(
@@ -340,12 +344,14 @@ MODEL_SETUP = (
         "English speech recognition fallback",
         "dropbox-dash/faster-whisper-large-v3-turbo",
         ("config.json", "model.bin", "tokenizer.json"),
+        "faster-whisper",
     ),
     ModelSetup(
         "indic_to_english_model",
         "Indic to English translation",
         "ai4bharat/indictrans2-indic-en-dist-200M",
         ("config.json", "tokenizer_config.json", "model.SRC", "model.TGT"),
+        "indictrans2-indic-en",
         gated=True,
         translation=True,
     ),
@@ -354,6 +360,7 @@ MODEL_SETUP = (
         "English to Indic translation",
         "ai4bharat/indictrans2-en-indic-1B",
         ("config.json", "tokenizer_config.json", "model.SRC", "model.TGT"),
+        "indictrans2-en-indic",
         gated=True,
         translation=True,
     ),
@@ -369,6 +376,7 @@ MODEL_SETUP = (
             "model-00001-of-00002.safetensors",
             "model-00002-of-00002.safetensors",
         ),
+        "maya",
         revision="87a83efdd6551e038246b6b37836a6264713eec3",
     ),
     ModelSetup(
@@ -376,6 +384,7 @@ MODEL_SETUP = (
         "Maya audio codec",
         "kyutai/mimi",
         ("config.json", "model.safetensors"),
+        "mimi",
         revision="89091b3e466eb6a9d11e537bf26b144f194978f7",
         env_dir="MAYA3_MIMI_DIR",
     ),
@@ -384,6 +393,7 @@ MODEL_SETUP = (
         "Maya speaker encoder",
         "speechbrain/spkrec-ecapa-voxceleb",
         ("hyperparams.yaml", "embedding_model.ckpt"),
+        "ecapa",
         revision="0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
         env_dir="MAYA3_ECAPA_DIR",
     ),
@@ -393,6 +403,10 @@ MODEL_SETUP = (
 def _setup_hf_cli(config: LocalConfig) -> str:
     sibling = config.pipeline_python.with_name("hf")
     return str(sibling) if sibling.is_file() and os.access(sibling, os.X_OK) else "hf"
+
+
+def _model_download_command(field: str) -> str:
+    return f".venv/bin/indicdub-review --download-model {field}"
 
 
 def _cached_model_folder(repo: str, revision: str) -> Path:
@@ -413,7 +427,65 @@ def _model_file_present(path: Path) -> bool:
         return False
 
 
-def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
+def _missing_model_files(model: ModelSetup, path: Path | None) -> list[str]:
+    if path is None:
+        return []
+    missing = [name for name in model.files if not _model_file_present(path / name)]
+    if model.translation and not any(
+        _model_file_present(path / name) for name in ("model.safetensors", "pytorch_model.bin")
+    ):
+        missing.append("model.safetensors")
+    return missing
+
+
+def _linked_model_folder(model: ModelSetup, path: Path) -> bool:
+    return model.revision is None and (
+        path.is_symlink()
+        or (model.translation and any(item.is_symlink() for item in path.rglob("*")))
+    )
+
+
+def _find_local_model(
+    model: ModelSetup, expected: Path | None, revision: str, profile_path: Path
+) -> Path | None:
+    """Look in known model folders and the pinned Hub snapshot without a disk-wide scan."""
+    names = (model.folder, model.repo.rsplit("/", 1)[-1])
+    roots = [
+        profile_path.parent.parent / "models",
+        Path.home() / "models",
+        Path.home() / "Downloads",
+    ]
+    if expected is not None:
+        roots.insert(0, expected.parent)
+    if root := os.environ.get("INDICDUB_MODEL_DIR"):
+        roots.insert(0, Path(root).expanduser().absolute())
+    candidates = [_cached_model_folder(model.repo, revision)]
+    candidates.extend(
+        root / name
+        for root in roots
+        for alias in names
+        for name in (alias, f"{alias}-{revision[:8]}")
+    )
+    for candidate in dict.fromkeys(candidates):
+        if (
+            candidate != expected
+            and candidate.is_dir()
+            and not _missing_model_files(model, candidate)
+        ):
+            return candidate
+    return None
+
+
+def _display_model_path(path: Path | None) -> str | None:
+    if path is None:
+        return None
+    home = Path.home()
+    return str(Path("~") / path.relative_to(home)) if path.is_relative_to(home) else str(path)
+
+
+def local_model_setup(
+    config: LocalConfig, *, discover_from: Path | None = None
+) -> list[dict[str, Any]]:
     """Inspect local model files and prepare arguments for the terminal downloader."""
     models = []
     for model in MODEL_SETUP:
@@ -430,34 +502,17 @@ def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
         configured_dir = path is not None
         if path is None and model.revision is not None:
             path = _cached_model_folder(model.repo, model.revision)
-        missing = [
-            name
-            for name in model.files
-            if path is not None and not _model_file_present(path / name)
-        ]
-        if (
-            model.translation
-            and path is not None
-            and not any(
-                _model_file_present(path / name)
-                for name in ("model.safetensors", "pytorch_model.bin")
-            )
-        ):
-            missing.append("model.safetensors")
-        linked = (
-            path is not None
-            and model.revision is None
-            and (
-                path.is_symlink()
-                or (model.translation and any(item.is_symlink() for item in path.rglob("*")))
-            )
-        )
+        missing = _missing_model_files(model, path)
+        linked = path is not None and _linked_model_folder(model, path)
         if path is None or not has_revision:
             status = "unconfigured"
         elif linked:
             status = "linked"
         else:
             status = "missing" if missing else "present"
+        found = None
+        if discover_from is not None and status != "present" and has_revision and revision:
+            found = _find_local_model(model, path, revision, discover_from)
         download_args = None
         if status == "missing" and configured_dir and revision is not None:
             download_args = [
@@ -481,9 +536,65 @@ def local_model_setup(config: LocalConfig) -> list[dict[str, Any]]:
                 "status": status,
                 "missing": missing,
                 "download_args": download_args,
+                "found_path": _display_model_path(found),
+                "expected_path": _display_model_path(path),
+                "needs_local_copy": (
+                    (found is not None and _linked_model_folder(model, found)) or linked
+                ),
             }
         )
     return models
+
+
+async def hugging_face_access() -> dict[str, Any]:
+    """Check read access to the app's fixed gated repos using the local HF login."""
+    try:
+        import httpx
+        from huggingface_hub import get_token
+    except ImportError:
+        return {"state": "runtime_missing", "reports": []}
+    if os.environ.get("HF_HUB_OFFLINE", "").upper() in {"1", "ON", "YES", "TRUE"}:
+        return {"state": "offline", "reports": []}
+    gated = [model for model in MODEL_SETUP if model.gated]
+    token = get_token()
+    if not token:
+        return {
+            "state": "sign_in_required",
+            "reports": [
+                {"name": model.name, "repo": model.repo, "access": "sign_in_required"}
+                for model in gated
+            ],
+        }
+    async with httpx.AsyncClient(
+        base_url="https://huggingface.co",
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=5.0,
+        follow_redirects=False,
+    ) as http:
+        try:
+            account = await http.get("/api/whoami-v2")
+        except httpx.HTTPError:
+            return {"state": "unavailable", "reports": []}
+        if account.status_code in {401, 403}:
+            return {"state": "invalid_login", "reports": []}
+        if not account.is_success:
+            return {"state": "unavailable", "reports": []}
+
+        async def check(model: ModelSetup) -> dict[str, str]:
+            try:
+                response = await http.get(f"/api/models/{model.repo}/auth-check")
+            except httpx.HTTPError:
+                access = "unavailable"
+            else:
+                if response.is_success:
+                    access = "granted"
+                elif response.status_code in {401, 403}:
+                    access = "needs_access"
+                else:
+                    access = "unavailable"
+            return {"name": model.name, "repo": model.repo, "access": access}
+
+        return {"state": "checked", "reports": await asyncio.gather(*(check(m) for m in gated))}
 
 
 def local_runtime_issues(config: LocalConfig, *, show_paths: bool = True) -> list[str]:
@@ -1707,30 +1818,67 @@ def create_app(
         return result
 
     @app.get("/api/local/setup")
-    def local_setup() -> dict[str, Any]:
+    def local_setup(locations: bool = False) -> dict[str, Any]:
         if local_config is None:
             return {"configured": False}
-        return {
+        models = local_model_setup(
+            local_config, discover_from=paths.local_config if locations else None
+        )
+        result = {
             "configured": True,
-            "models": [
+            "models": [],
+            "runtime_issues": local_runtime_issues(local_config, show_paths=False),
+        }
+        for model in models:
+            if model["status"] == "present" or (
+                model["status"] == "unconfigured" and model["field"].startswith("english_asr.")
+            ):
+                continue
+            result["models"].append(
                 {
                     "name": model["name"],
                     "url": model["url"],
                     "gated": model["gated"],
                     "command": (
-                        f".venv/bin/indicdub-review --download-model {model['field']}"
-                        if model["download_args"]
-                        else None
+                        _model_download_command(model["field"]) if model["download_args"] else None
+                    ),
+                    **(
+                        {
+                            "field": model["field"],
+                            "expected_path": model["expected_path"],
+                            "found_path": model["found_path"],
+                            "needs_local_copy": model["needs_local_copy"],
+                        }
+                        if locations
+                        else {}
                     ),
                 }
-                for model in local_model_setup(local_config)
-                if model["status"] != "present"
-                and not (
-                    model["status"] == "unconfigured" and model["field"].startswith("english_asr.")
-                )
-            ],
-            "runtime_issues": local_runtime_issues(local_config, show_paths=False),
+            )
+        if locations:
+            result["installed"] = [
+                {"name": model["name"], "location": model["expected_path"]}
+                for model in models
+                if model["status"] == "present"
+            ]
+        return result
+
+    @app.get("/api/local/setup/commands")
+    def local_setup_commands() -> dict[str, Any]:
+        return {
+            "models": [
+                {
+                    "name": model.name,
+                    "url": f"https://huggingface.co/{model.repo}",
+                    "gated": model.gated,
+                    "command": _model_download_command(model.field),
+                }
+                for model in MODEL_SETUP
+            ]
         }
+
+    @app.post("/api/local/setup/hf-access")
+    async def local_setup_hf_access() -> dict[str, Any]:
+        return await hugging_face_access()
 
     @app.get("/api/local/config")
     async def local_pipeline_config() -> dict[str, Any]:

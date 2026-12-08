@@ -7,91 +7,200 @@
 <style>
 :root{color-scheme:light;color:#172b2a;background:#f6f8f5;font:15px/1.5 system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid #dce7e2}
-nav,main{max-width:800px;margin:auto;padding:20px 24px}nav{display:flex;align-items:center;justify-content:space-between}
+nav,main{max-width:1120px;margin:auto;padding:20px 24px}nav{display:flex;align-items:center;justify-content:space-between}
 main{padding-top:36px}h1,h2,p{margin-top:0}h1{font-size:32px;letter-spacing:-.035em;margin-bottom:12px}
-h2{font-size:18px;margin-bottom:8px}a{color:#0d6d58}.brand{font-size:18px;font-weight:750;text-decoration:none;color:inherit}
+h2{font-size:18px;margin-bottom:8px}h3{font-size:15px;margin:20px 0 6px}a{color:#0d6d58}.brand{font-size:18px;font-weight:750;text-decoration:none;color:inherit}
 button{font:inherit;font-weight:650;cursor:pointer;border-radius:9px;padding:7px 11px;border:1px solid #d2e6d9;background:#edf4ef;color:#185d4e}
 button:disabled{cursor:wait;opacity:.55}.card{background:#fff;border:1px solid #dce7e2;border-radius:16px;padding:24px;margin-bottom:18px}
-.card:last-child{margin-bottom:0}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.card:last-child{margin-bottom:0}.actions,.command-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 .hint{color:#4c625d}.command{background:#f4f8f5;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0 8px}
+.folder{display:block;overflow-wrap:anywhere;margin:4px 0 10px}summary{cursor:pointer;font-weight:650}
+.model-row{border-top:1px solid #dce7e2;padding:9px 0}.model-row[open] summary{margin-bottom:8px}
+#setup-guide{margin-top:14px}li+li{margin-top:6px}
+@media(max-width:740px){.columns{grid-template-columns:1fr}nav,main{padding-left:16px;padding-right:16px}}
 </style>
 </head>
 <body>
 <header><nav><a class="brand" href="/">IndicDub</a><a href="/">Back to workspace</a></nav></header>
 <main>
   <h1>Set up dubbing</h1>
-  <div id="setup-guide"></div>
-  <div class="actions"><button type="button" id="setup-check">Check again</button><span id="setup-status" class="hint" role="status">Checking this Mac…</span></div>
+  <div class="columns">
+    <section class="card" aria-labelledby="commands-title">
+      <h2 id="commands-title">Setup commands</h2>
+      <p class="hint">Run these in Terminal from your IndicDub folder. <a href="https://github.com/ayushk1233/IndicDub#install-on-an-apple-silicon-mac">Install the runtimes first</a>.</p>
+      <h3>Sign in to Hugging Face</h3>
+      <div id="login-command"></div>
+      <h3>Model download commands</h3>
+      <p class="hint">Download the models you need. Use the same <code>--local-config</code> option if you started the app with a custom profile.</p>
+      <div id="model-commands" aria-live="polite"></div>
+      <details class="model-row"><summary>Launch with the example profile</summary><div id="profile-command"></div></details>
+    </section>
+    <div>
+      <section class="card" aria-labelledby="locations-title">
+        <h2 id="locations-title">Local model locations</h2>
+        <p class="hint">Check your configured folders, common model folders, and the Hugging Face cache.</p>
+        <div class="actions"><button type="button" id="setup-check">Check model locations</button><span id="setup-status" class="hint" role="status">Checking this Mac…</span></div>
+        <div id="setup-guide"></div>
+      </section>
+      <section class="card" id="hub">
+        <h2>Hugging Face access</h2>
+        <p class="hint">Verify download access for the gated models using your local Hugging Face sign-in.</p>
+        <button type="button" id="access-check">Check Hugging Face access</button>
+        <p id="access-status" class="hint" role="status"></p>
+        <div id="access-details"></div>
+      </section>
+    </div>
+  </div>
 </main>
 <script>
 const guide=document.getElementById('setup-guide');
 const check=document.getElementById('setup-check');
 const status=document.getElementById('setup-status');
+const accessCheck=document.getElementById('access-check');
+const accessStatus=document.getElementById('access-status');
+const accessDetails=document.getElementById('access-details');
 function element(tag,text){
   const node=document.createElement(tag);
   if(text)node.textContent=text;
   return node;
-}
-function card(title){
-  const section=element('section');
-  section.className='card';
-  section.append(element('h2',title));
-  return section;
 }
 function addCommand(section,command){
   const text=element('pre',command);
   text.className='command';
   const copy=element('button','Copy command');
   copy.type='button';
+  const feedback=element('span');
+  feedback.className='hint';
+  feedback.role='status';
   copy.onclick=async()=>{
     try{
       await navigator.clipboard.writeText(command);
-      status.textContent='Command copied.';
+      feedback.textContent='Command copied.';
     }catch{
-      status.textContent='Select the command text to copy it.';
+      feedback.textContent='Select the command text to copy it.';
     }
   };
-  section.append(text,copy);
+  const actions=element('div');
+  actions.className='command-actions';
+  actions.append(copy,feedback);
+  section.append(text,actions);
+}
+function addFolder(section,label,path){
+  if(!path)return;
+  const folder=element('code',path);
+  folder.className='folder';
+  section.append(element('strong',label),folder);
+}
+function modelLink(url,label){
+  const link=element('a',label);
+  link.href=url;
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}
+async function loadCommands(){
+  const container=document.getElementById('model-commands');
+  try{
+    const response=await fetch('/api/local/setup/commands');
+    if(!response.ok)throw Error();
+    const {models}=await response.json();
+    for(const model of models){
+      const row=element('details');
+      row.className='model-row';
+      row.append(element('summary',model.name),modelLink(model.url,model.gated?'Request access on Hugging Face':'View model on Hugging Face'));
+      addCommand(row,model.command);
+      container.append(row);
+    }
+  }catch{
+    container.textContent='Could not load model commands. Refresh to try again.';
+  }
 }
 function showMissingModels(models){
-  const intro=card('Download missing models');
-  intro.append(element('p','Run the commands in Terminal from the IndicDub folder. If you use a custom profile, pass the same --local-config option.'));
-  if(models.some(model=>model.gated)){
-    intro.append(element('p','Open the gated model pages below, accept their terms, and sign in from Terminal.'));
-    addCommand(intro,'.venv/bin/hf auth login');
+  const intro=element('section');
+  intro.append(element('h3','Models that need setup'));
+  for(const model of models){
+    const section=element('details');
+    section.className='model-row';
+    const state=model.found_path?'Found elsewhere':model.needs_local_copy?'Needs a local copy':'Needs files or configuration';
+    section.append(element('summary',`${model.name} · ${state}`));
+    addFolder(section,'Expected folder',model.expected_path);
+    if(model.found_path){
+      addFolder(section,'Found elsewhere',model.found_path);
+      const action=model.needs_local_copy
+        ? 'Copy the model files into the expected folder as regular files, then check again.'
+        : `To reuse this folder in place, set ${model.field} in your local model profile, then restart IndicDub.`;
+      section.append(element('p',action));
+    }else{
+      const action=model.needs_local_copy
+        ? 'Use a folder with regular model files and check again.'
+        : model.command
+          ? 'Use the download command from Setup commands, then check model locations again.'
+          : 'Set a local model folder in your profile and restart the app.';
+      section.append(element('p',action));
+    }
+    intro.append(section);
   }
   guide.append(intro);
-  for(const model of models){
-    const section=card(model.name);
-    const link=element('a',model.gated?'Request access on Hugging Face':'View model on Hugging Face');
-    link.href=model.url;
-    link.target='_blank';
-    link.rel='noopener noreferrer';
-    section.append(link);
-    if(model.command){
-      addCommand(section,model.command);
-    }else{
-      section.append(element('p','Set a local model folder in your profile and restart the app. The README has the full setup steps.'));
+}
+function showInstalled(models){
+  if(!models.length)return;
+  const details=element('details');
+  details.className='model-row';
+  details.append(element('summary','Installed model locations'));
+  for(const model of models)addFolder(details,model.name,model.location);
+  guide.append(details);
+}
+async function verifyAccess(){
+  accessCheck.disabled=true;
+  accessStatus.textContent='Checking Hugging Face…';
+  accessDetails.replaceChildren();
+  try{
+    const response=await fetch('/api/local/setup/hf-access',{method:'POST'});
+    if(!response.ok)throw Error();
+    const result=await response.json();
+    const messages={
+      checked:'Download access for your signed-in account',
+      sign_in_required:'Sign in to Hugging Face from Terminal, then check again.',
+      invalid_login:'Hugging Face rejected the saved sign-in. Sign in again with a read token.',
+      offline:'Hugging Face is configured for offline use in this session.',
+      unavailable:'Could not verify access with Hugging Face. Try again.',
+      runtime_missing:'Install the dubbing runtime from the README, then check again.'
+    };
+    accessStatus.textContent=messages[result.state];
+    if(result.reports.length){
+      const list=element('ul');
+      const labels={granted:'Access granted',needs_access:'Access needed. Check the model terms and your token permissions.',sign_in_required:'Sign-in required',unavailable:'Could not verify'};
+      for(const report of result.reports){
+        const item=element('li');
+        item.append(modelLink(`https://huggingface.co/${report.repo}`,report.name),` · ${labels[report.access]}`);
+        list.append(item);
+      }
+      accessDetails.append(list);
     }
-    guide.append(section);
+  }catch{
+    accessStatus.textContent='Could not verify Hugging Face access. Try again.';
+  }finally{
+    accessCheck.disabled=false;
   }
 }
 async function recheck(){
   check.disabled=true;
   status.textContent='Checking this Mac…';
   try{
-    const response=await fetch('/api/local/setup',{cache:'no-store'});
+    const response=await fetch('/api/local/setup?locations=true',{cache:'no-store'});
     if(!response.ok)throw Error();
     const setup=await response.json();
     guide.replaceChildren();
     if(!setup.configured){
-      const section=card('Choose a model profile');
+      const section=element('section');
+      section.append(element('h3','Choose a model profile'));
       section.append(element('p','Start IndicDub from the cloned project with the example profile.'));
-      addCommand(section,'.venv/bin/indicdub-review --local-config config/local-web.example.json');
       guide.append(section);
     }else{
       if(setup.runtime_issues.length){
-        const section=card('Finish installing the app');
+        const section=element('section');
+        section.append(element('h3','Finish installing the app'));
         const items=element('ul');
         items.append(...setup.runtime_issues.map(issue=>element('li',issue)));
         section.append(items,element('p','Follow the installation steps in the README.'));
@@ -99,12 +208,14 @@ async function recheck(){
       }
       if(setup.models.length)showMissingModels(setup.models);
       if(!setup.models.length&&!setup.runtime_issues.length){
-        const section=card('Ready to dub');
+        const section=element('section');
+        section.append(element('h3','Ready to dub'));
         const back=element('a','Create a dub');
         back.href='/';
         section.append(back);
         guide.append(section);
       }
+      showInstalled(setup.installed);
     }
     status.textContent='';
   }catch{
@@ -114,6 +225,10 @@ async function recheck(){
   }
 }
 check.onclick=recheck;
+accessCheck.onclick=verifyAccess;
+addCommand(document.getElementById('login-command'),'.venv/bin/hf auth login');
+addCommand(document.getElementById('profile-command'),'.venv/bin/indicdub-review --local-config config/local-web.example.json');
+loadCommands();
 recheck();
 </script>
 </body>

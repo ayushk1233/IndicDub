@@ -47,11 +47,19 @@ Use a read token from that account, then start the app.
 .venv/bin/indicdub-review
 ```
 
-Open [the local app](http://127.0.0.1:8000) and open **Setup** if you need to install models. It lists the downloads you
-still need and provides commands to run in Terminal. Click **Check again**
-after downloading. IndicTrans2
-downloads use safetensors and skip the duplicate PyTorch binary. Demucs may
-download its separation weights on first use.
+Open **Setup** in [the local app](http://127.0.0.1:8000/setup).
+
+- **Setup commands** provides the Hugging Face sign-in command and all nine
+  pinned model download commands. Run the commands you need in Terminal.
+- **Local model locations** shows the expected folders, models already in use,
+  and model files found elsewhere. Use **Check model locations** after changes.
+  The check searches configured model folders, common local model folders and
+  the active Hugging Face cache.
+- **Check Hugging Face access** verifies read permission for each gated model
+  using your local sign-in.
+
+IndicTrans2 downloads use safetensors and skip the duplicate PyTorch binary.
+Demucs may download its separation weights on first use.
 
 If you already have model folders, copy `config/local-web.example.json` to
 `config/local-web.json`, edit the paths, and restart the app. Relative paths

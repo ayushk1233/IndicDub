@@ -11,8 +11,9 @@ contains the local application, its package metadata, and example configuration.
   when remembering an existing workspace. For an interface-only smoke test,
   install `.[review-ui]` with Python 3.11 and run
   `.venv/bin/python -m maya_dub.review_ui` from the checkout.
-- Keep model diagnostics on the Setup page. Use path-free browser responses
-  and resolve model download destinations from the operator's profile in Terminal.
+- Keep shared commands path-free and separate from the local model locations
+  and account access checks on Setup. Resolve download destinations from the
+  operator's profile in Terminal.
 - Keep media operations in FFmpeg and ffprobe. Preserve timestamps relative to
   the original video, saved attempts, and source media.
 - Use Python 3.11, four-space indentation, typed persisted contracts, and Ruff
