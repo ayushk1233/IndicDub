@@ -103,6 +103,8 @@ function card(video){
     box.append(warning);
   }
   const actions=document.createElement('div');actions.className='actions';
+  const review=document.createElement('a');review.className='button';
+  review.href=video.review_url;review.textContent='Open review';actions.append(review);
   const download=document.createElement('a');download.className='button secondary';
   download.href=video.video_url;download.download=video.download_name||'dubbed.mp4';
   download.textContent='Download';actions.append(download);

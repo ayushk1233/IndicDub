@@ -11,6 +11,7 @@ import asyncio
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import platform
 import re
@@ -33,7 +34,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from maya_dub.bundles.io import read_record, write_record_new
+from maya_dub.bundles.io import contained_file, read_record, write_record_new
 from maya_dub.config import LocalAsrConfig
 from maya_dub.contracts import TranscriptRecord, digest
 from maya_dub.mixed_slack import MixedSlackMasterReceipt
@@ -1244,18 +1245,31 @@ def create_app(
 
     active_review = {"selection": initial_review()}
 
-    def attempt_original(attempt: Path) -> Path | None:
+    def saved_video(run: str) -> Path:
+        video = attempt_video(paths.job, run)
+        if video is None:
+            raise HTTPException(404, "Saved video is unavailable")
+        return video
+
+    def attempt_source(attempt: Path) -> tuple[Path | None, float]:
         """Resolve the source preview that belongs to one attempt."""
         try:
             status = json.loads((attempt / "status.json").read_text(encoding="utf-8"))
             job = status.get("job")
             if not job:
-                return None
+                return None, 0.0
             ingest = json.loads((Path(job) / "ingest.json").read_text(encoding="utf-8"))
-            preview = Path(job) / ingest["preview"]["path"]
-            return preview if preview.is_file() else None
+            preview = contained_file(Path(job), ingest["preview"]["path"])
         except (OSError, ValueError, KeyError, TypeError):
-            return None
+            return None, 0.0
+        try:
+            start = float(ingest.get("source", {}).get("excerpt", {}).get("start_seconds", 0))
+        except (AttributeError, TypeError, ValueError):
+            start = 0.0
+        return preview, start if math.isfinite(start) and start >= 0 else 0.0
+
+    def attempt_original(attempt: Path) -> Path | None:
+        return attempt_source(attempt)[0]
 
     def sync_review_player() -> None:
         """Point both players at the selected attempt, never a mixed pair."""
@@ -1692,6 +1706,11 @@ def create_app(
     async def library_page() -> str:
         return LIBRARY_PAGE
 
+    @app.get("/review/{run}", response_class=HTMLResponse)
+    async def saved_review_page(run: str) -> str:
+        saved_video(run)
+        return PAGE.replace("<body>", f'<body data-saved-run="{run}">', 1)
+
     @app.get("/setup", response_class=HTMLResponse)
     async def setup_page() -> str:
         return SETUP_PAGE
@@ -1705,6 +1724,7 @@ def create_app(
             videos.append(
                 {
                     "run": attempt.name,
+                    "review_url": f"/review/{attempt.name}",
                     "video_url": f"/api/media/library/{attempt.name}",
                     "thumbnail_url": f"/api/library/{attempt.name}/thumbnail?v={stat.st_mtime_ns}",
                     "download_name": f"dub-{attempt.name}.mp4",
@@ -1714,6 +1734,21 @@ def create_app(
                 }
             )
         return {"videos": videos}
+
+    @app.get("/api/library/{run}/review")
+    async def saved_review(run: str) -> dict[str, Any]:
+        video = saved_video(run)
+        original, start = attempt_source(video.parent)
+        return {
+            **attempt_metadata(video.parent),
+            "original_url": (
+                _versioned_media_url(f"/api/media/library/{run}/original", original)
+                if original is not None
+                else None
+            ),
+            "dubbed_url": _versioned_media_url(f"/api/media/library/{run}", video),
+            "source_start_seconds": start,
+        }
 
     @app.get("/api/library/{run}/thumbnail", response_model=None)
     async def library_thumbnail(run: str) -> Response:
@@ -1787,10 +1822,14 @@ def create_app(
 
     @app.get("/api/media/library/{run}")
     async def library_media(run: str) -> FileResponse:
-        video = attempt_video(paths.job, run)
-        if video is None:
-            raise HTTPException(404, "Dubbed video is unavailable")
-        return FileResponse(video, media_type="video/mp4")
+        return FileResponse(saved_video(run), media_type="video/mp4")
+
+    @app.get("/api/media/library/{run}/original")
+    async def saved_original_media(run: str) -> FileResponse:
+        original = attempt_original(saved_video(run).parent)
+        if original is None:
+            raise HTTPException(404, "Original video is unavailable")
+        return FileResponse(original, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/preflight")
     async def prerequisites() -> dict[str, bool]:
@@ -2017,10 +2056,10 @@ def create_app(
         return {"status": "started", "scope": "unapproved local dubbing preview"}
 
     @app.get("/api/live")
-    async def live() -> dict[str, Any]:
+    async def live(run: str | None = None) -> dict[str, Any]:
         """Progressive transcript and checkpoint for the attempt in progress."""
-        output = controller.current_output()
-        live_output = output is not None
+        output = saved_video(run).parent if run is not None else controller.current_output()
+        live_output = run is None and output is not None
         if output is None:
             _, selected_checkpoint, sealed = active_review["selection"]
             if selected_checkpoint is not None and not sealed:
@@ -2029,7 +2068,7 @@ def create_app(
             return {"transcript": None, "checkpoint": None}
         transcript: dict[str, Any] | None = None
         transcript_path = output / "transcript.json"
-        if transcript_path.is_file():
+        if transcript_path.is_file() and (run is None or not transcript_path.is_symlink()):
             try:
                 record = read_record(transcript_path, TranscriptRecord)
             except (OSError, ValueError):
@@ -2077,8 +2116,22 @@ def create_app(
         return {"transcript": transcript, "checkpoint": checkpoint}
 
     @app.get("/api/checkpoint")
-    async def checkpoint() -> dict[str, Any]:
-        active_draft, active_checkpoint, active_sealed = active_review["selection"]
+    async def checkpoint(run: str | None = None) -> dict[str, Any]:
+        if run is None:
+            active_draft, active_checkpoint, active_sealed = active_review["selection"]
+        else:
+            attempt = saved_video(run).parent
+            draft_path = attempt / "translation-draft.json"
+            checkpoint_path = attempt / "translation-checkpoint.json"
+            active_draft = (
+                draft_path if draft_path.is_file() and not draft_path.is_symlink() else None
+            )
+            active_checkpoint = (
+                checkpoint_path
+                if checkpoint_path.is_file() and not checkpoint_path.is_symlink()
+                else None
+            )
+            active_sealed = False
         if active_checkpoint is None:
             empty: dict[str, Any] = {
                 "segments": [],
@@ -2228,14 +2281,14 @@ def create_app(
                 data["timing_note"] = "Timing evidence does not match this draft."
         data["summary"] = checkpoint_duration_summary(data)
         data["capabilities"] = {
-            "prepare_redub": can_prepare_redub(),
-            "local_redub": (
-                active_checkpoint is not None and not active_sealed and local_config is not None
+            "prepare_redub": run is None and can_prepare_redub(),
+            "local_redub": (run is None and not active_sealed and local_config is not None),
+            "groq_retry": bool(
+                run is None and not active_sealed and os.environ.get("GROQ_API_KEY")
             ),
-            "groq_retry": bool(not active_sealed and os.environ.get("GROQ_API_KEY")),
         }
         attempt = active_checkpoint.parent
-        if not active_sealed and attempt_video(paths.job, attempt.name) is not None:
+        if run is None and not active_sealed and attempt_video(paths.job, attempt.name) is not None:
             data["run"] = attempt.name
             try:
                 data["queued_edits"] = _pending_passages(attempt).edits

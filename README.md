@@ -83,6 +83,10 @@ You can also check the profile or list the language routes from Terminal.
    then choose **Re-dub saved passages** to render them together.
 5. Download the reviewed preview from the workspace or **Your dubbed videos**.
 
+To revisit a saved video, choose **Open review** in **Your dubbed videos**.
+Compare the original and dub with separate playback controls. Jump to timed
+passages or download either transcript when available.
+
 The app keeps uploads, results and reusable source recognition in your local
 workspace. Dubbing the same video into a different language can reuse its
 verified source transcript. For optional wording suggestions set `GROQ_API_KEY`

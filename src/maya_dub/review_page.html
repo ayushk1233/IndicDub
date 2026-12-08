@@ -7,13 +7,16 @@
 <style>
 :root{color-scheme:light;--ink:#172b2a;--muted:#637773;--accent:#0d7861;--line:#dce7e2;--pale:#edf7f1;--warn:#fff4dd}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#f6f8f5;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}header{background:#fff;border-bottom:1px solid var(--line)}.bar{max-width:1160px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:12px}.brand-icon{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:var(--accent);color:white;font-weight:800}.brand{font-weight:750;font-size:18px}.local{margin-left:auto;font-size:12px;color:var(--muted);background:#f1f5f2;padding:5px 10px;border-radius:20px}main{max-width:1160px;margin:auto;padding:36px 24px 70px}.eyebrow{color:var(--accent);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.04em;line-height:1.1;margin:7px 0 10px}h2{font-size:20px;letter-spacing:-.02em;margin:0 0 4px}h3{font-size:15px;margin:0}.intro{color:var(--muted);max-width:680px;margin:0 0 25px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px;align-items:start}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:23px;box-shadow:0 4px 20px #1b40350a}.card+.card{margin-top:20px}.sub{color:var(--muted);margin:3px 0 20px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:block;font-weight:650;margin:15px 0 5px}input[type=text],select,textarea{display:block;width:100%;border:1px solid #c9d9d1;border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:88px;resize:vertical}.hint{font-size:13px;color:var(--muted);margin:5px 0}.check{display:flex;gap:9px;align-items:flex-start;font-weight:450;margin:12px 0}.check input{margin-top:5px;accent-color:var(--accent)}.permissions{background:#f7faf8;border:1px solid var(--line);border-radius:10px;padding:3px 13px;margin:16px 0}.button,button{border:0;border-radius:9px;padding:11px 17px;background:var(--accent);color:white;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf4ef;color:#185d4e;border:1px solid #d2e6d9}.small{padding:8px 11px;font-size:13px}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.message{padding:11px 13px;border-radius:9px;background:var(--warn);margin:14px 0;color:#795019;font-size:13px}.message:empty{display:none}.step{display:flex;align-items:center;gap:8px;font-weight:650}.dot{width:8px;height:8px;border-radius:50%;background:#a4b6ae}.dot.active{background:#0d9b76}.status-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:13px/1.5 ui-monospace,monospace;margin:12px 0;max-height:230px;overflow:auto}video{width:100%;aspect-ratio:16/9;background:#122b27;border-radius:10px;display:block}video:not([src]){display:none}.empty{display:grid;place-items:center;aspect-ratio:16/9;border:1px dashed #cbdcd3;border-radius:10px;color:var(--muted);background:#f9fbf9;text-align:center;padding:20px}.review-area{margin-top:20px}.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}.compare h3{margin:0 0 8px}.section-head{display:flex;align-items:start;justify-content:space-between;gap:10px}.badge{font-size:12px;color:#9a5d09;background:#fff3d6;border-radius:20px;padding:4px 9px;white-space:nowrap}.segments{margin-top:10px}.segment{border-top:1px solid var(--line);padding:15px 0}.segment p{margin:7px 0;color:#405b54}.segment .details{font-size:13px;color:var(--muted)}.flags{font-size:13px;background:#fff8e9;padding:8px 10px;border-radius:8px}.prereqs{font-size:13px;color:var(--muted);white-space:pre-wrap}.divider{height:1px;background:var(--line);margin:18px 0}.progress-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.percent{font:750 32px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.meter{height:9px;border-radius:99px;background:#e6efe9;overflow:hidden;margin:13px 0 6px}.meter span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0d7861,#42bd93);transition:width .12s linear}.transcript-line{border-top:1px solid var(--line);padding:10px 0;font-size:14px;color:#405b54}.transcript-line .stamp{display:inline-block;min-width:108px;color:var(--muted);font:12px/1.5 ui-monospace,monospace}.transcript-line p{margin:4px 0 0}.bar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}.bar-actions .local{margin-left:0}.navlink{font-size:13px;font-weight:650;color:var(--accent);text-decoration:none;background:#eef6f1;padding:6px 11px;border-radius:20px}.navlink:hover{background:#e2f1e8}@media(max-width:760px){main{padding:25px 16px}.bar{padding:14px 16px}.layout,.compare{grid-template-columns:1fr}.row{grid-template-columns:1fr;gap:0}.card{padding:18px}}
+[data-saved-run] #workspace-intro,[data-saved-run] #workspace-controls,
+[data-saved-run] #edit-instructions,[data-saved-run] #dub-download-hint{display:none}
 </style>
 </head>
 <body>
 <header><div class="bar"><div class="brand-icon" aria-hidden="true">I</div><div class="brand">IndicDub</div><div class="bar-actions"><a class="navlink" href="/library">Your dubbed videos</a><a class="navlink" href="/setup">Setup</a></div></div></header>
 <main>
-<div class="eyebrow">Your dubbing workspace</div><h1>Make your voice travel.</h1><p class="intro">Create a review preview in another language, then listen and check the wording before sharing.</p>
-<div class="layout">
+<div id="workspace-intro"><div class="eyebrow">Your dubbing workspace</div><h1>Make your voice travel.</h1><p class="intro">Create a review preview in another language, then listen and check the wording before sharing.</p></div>
+<div id="saved-intro" hidden><h1 id="saved-title">Saved dub</h1><p class="intro">Compare the videos or jump to a passage from its transcript.</p></div>
+<div class="layout" id="workspace-controls">
 <div>
 <section class="card" aria-labelledby="new-title"><h2 id="new-title">Create a dub</h2><p class="sub">Choose a local video and the languages for your preview.</p>
 <form id="local-form">
@@ -31,11 +34,16 @@
 <div class="review-area">
 <section class="card" aria-labelledby="preview-title"><div class="section-head"><div><h2 id="preview-title">Compare your videos</h2><p class="sub">Watch the original and dubbed video side by side.</p></div><span class="badge">Review required</span></div><div class="compare"><div><h3>Original</h3><video id="original-player" controls preload="metadata"></video><div id="original-empty" class="empty">Original video appears here</div></div><div><h3>Dubbed</h3><video id="dubbed-player" controls preload="metadata"></video><div id="dubbed-empty" class="empty">Your preview appears here</div></div></div><p id="delivery-warning" class="message" role="status"></p><div class="buttons"><a id="download" class="button secondary small" href="/api/media/dubbed" download hidden>Download preview</a></div><p id="player-state" class="hint"></p></section>
 <section class="card" id="transcript-wrap" hidden><details open><summary><strong id="transcript-title">Original transcript</strong> <span id="transcript-count" class="badge" hidden></span></summary><p class="sub">The words heard in your original video appear here.</p><button type="button" id="download-source-text" class="secondary small">Download original transcript</button><div id="transcript-list" class="segments"></div></details></section>
-<section class="card" id="review-wrap" hidden><details open><summary><strong id="review-title">Review dubbed wording</strong> <span id="segment-count" class="badge" hidden></span></summary><p class="sub">Edit the wording yourself or ask Groq for a suggestion. A Groq request sends this passage, nearby wording, and timing. Save the passages you want to change, then re-dub them together below.</p><button type="button" id="download-dub-text" class="secondary small">Download dubbed transcript</button><p class="hint">The download contains the current video’s wording, not edits waiting to be re-dubbed.</p><div id="segments" class="segments"></div><div class="buttons" id="redub-queue" hidden><p id="redub-queue-status" class="hint" role="status"></p><button type="button" id="redub-queued" disabled>Re-dub saved passages</button></div></details></section>
+<section class="card" id="review-wrap" hidden><details open><summary><strong id="review-title">Review dubbed wording</strong> <span id="segment-count" class="badge" hidden></span></summary><p class="sub" id="edit-instructions">Edit the wording yourself or ask Groq for a suggestion. A Groq request sends this passage, nearby wording, and timing. Save the passages you want to change, then re-dub them together below.</p><button type="button" id="download-dub-text" class="secondary small">Download dubbed transcript</button><p class="hint" id="dub-download-hint">The download contains the current video’s wording, not edits waiting to be re-dubbed.</p><div id="segments" class="segments"></div><div class="buttons" id="redub-queue" hidden><p id="redub-queue-status" class="hint" role="status"></p><button type="button" id="redub-queued" disabled>Re-dub saved passages</button></div></details></section>
+<p class="hint" id="missing-original-transcript" hidden>The original transcript is unavailable for this saved dub.</p>
+<p class="hint" id="missing-dubbed-transcript" hidden>The dubbed transcript is unavailable for this saved dub.</p>
 </div></main>
 <script>
 const $=id=>document.getElementById(id);
 const display=(id,text)=>{$(id).textContent=text};
+const savedRun=document.body.dataset.savedRun;
+const reviewPath=path=>savedRun?`${path}?run=${encodeURIComponent(savedRun)}`:path;
+let sourceStart=0;
 const languageNames={en:'English',hi:'Hindi',ta:'Tamil',bn:'Bengali',as:'Assamese',gu:'Gujarati',kn:'Kannada',ml:'Malayalam',mr:'Marathi',or:'Odia',pa:'Punjabi',te:'Telugu'};
 const languageLabel=code=>languageNames[code]||'language unavailable';
 async function get(path){const r=await fetch(path);const b=await r.json();if(!r.ok)throw Error(b.detail||'Request failed');return b}
@@ -52,7 +60,7 @@ $('source-language').addEventListener('change',updateSourceLanguageHint);
 function syncStart(){$('start-run').disabled=!localEnabled||busy||uploading}
 $('delete-video').onclick=async()=>{const video=$('video-path').value.trim();if(!video)return;if(!confirm('Delete this uploaded video and its saved transcript cache? Existing previews and their source files will remain.'))return;try{await post('/api/local/delete-video',{video_path:video});$('video-path').value='';$('video-file').value='';display('local-message','Uploaded video and transcript cache deleted.')}catch(error){display('local-message',error.message)}};
 $('video-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;uploading=true;syncStart();display('local-message','Copying video into your local workspace…');try{const r=await fetch('/api/local/upload',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Filename':encodeURIComponent(file.name)},body:file});const data=await r.json();if(!r.ok)throw Error(typeof data.detail==='string'?data.detail:'Unable to copy video');$('video-path').value=data.video_path;display('local-message','Video ready.');}catch(err){display('local-message',err.message)}finally{uploading=false;syncStart()}});
-get('/api/local/config').then(data=>{localEnabled=!!data.enabled;englishAsrConfigured=!!data.english_asr_configured;languageNames.auto='Detect automatically';setOptions($('source-language'),['auto',...(data.source_languages||[])],'auto');setOptions($('target-language'),data.target_languages||[],'hi');display('local-message',data.enabled?'':(data.message||'Local dubbing is not configured.'));syncStart()}).catch(()=>{display('local-message','Local dubbing is not configured.');syncStart()});
+if(!savedRun)get('/api/local/config').then(data=>{localEnabled=!!data.enabled;englishAsrConfigured=!!data.english_asr_configured;languageNames.auto='Detect automatically';setOptions($('source-language'),['auto',...(data.source_languages||[])],'auto');setOptions($('target-language'),data.target_languages||[],'hi');display('local-message',data.enabled?'':(data.message||'Local dubbing is not configured.'));syncStart()}).catch(()=>{display('local-message','Local dubbing is not configured.');syncStart()});
 $('local-form').addEventListener('submit',async e=>{e.preventDefault();display('local-message','');resetProgress();$('transcript-wrap').hidden=true;$('review-wrap').hidden=true;try{await post('/api/local/run',{video_path:$('video-path').value.trim(),source_language:$('source-language').value,target_language:$('target-language').value,keep_background:$('keep-background').checked,execute_metal:$('execute-metal').checked});display('local-message','Run requested. Progress will appear here.')}catch(err){display('local-message',err.message)}});
 function showPlayer(kind,url){
   const player=$(kind+'-player'),empty=$(kind+'-empty');
@@ -64,6 +72,23 @@ function showPlayer(kind,url){
   if(player.getAttribute('src')!==url){player.src=url;player.load()}
   empty.hidden=true;
   if(kind==='dubbed'){$('download').href=url;$('download').hidden=false}
+}
+function passageButton(kind,seconds){
+  const player=$(kind+'-player');
+  if(seconds==null||!Number.isFinite(seconds)||!player.hasAttribute('src'))return null;
+  const start=Math.max(0,seconds);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='secondary small';
+  button.textContent=`Jump to ${videoTime(start)} in ${kind==='original'?'original':'dub'}`;
+  button.onclick=()=>{
+    const seek=()=>{player.currentTime=Number.isFinite(player.duration)?Math.min(start,player.duration):start;};
+    if(player.readyState>=1)seek();
+    else player.addEventListener('loadedmetadata',seek,{once:true});
+    player.scrollIntoView({block:'center'});
+    player.focus({preventScroll:true});
+  };
+  return button;
 }
 let checkpointRequest=0, liveRequest=0, lastLiveAt=0, lastDubbedUrl=null;
 let sourceTranscript=null, dubTranscript=null;
@@ -118,12 +143,14 @@ function tickPercent(){
   const p=$('percent');if(p)p.textContent=shownPercent.toFixed(2)+'%';
   const f=$('meter-fill');if(f)f.style.width=Math.min(100,shownPercent).toFixed(2)+'%';
 }
-setInterval(tickPercent,80);
+if(!savedRun)setInterval(tickPercent,80);
 
 /* ---------- progressive transcript and review ---------- */
 function renderTranscript(data){
   const wrap=$('transcript-wrap');if(!wrap)return;
-  if(!data||!data.passages||!data.passages.length){sourceTranscript=null;wrap.hidden=true;return}
+  const available=!!data?.passages?.length;
+  $('missing-original-transcript').hidden=!savedRun||available;
+  if(!available){sourceTranscript=null;wrap.hidden=true;return}
   sourceTranscript=data;
   display('transcript-title',`Original transcript (${languageLabel(data.language)})`);
   const list=$('transcript-list');list.replaceChildren();
@@ -132,7 +159,12 @@ function renderTranscript(data){
     const stamp=document.createElement('span');stamp.className='stamp';
     stamp.textContent=`${Number(p.start_seconds||0).toFixed(2)}–${Number(p.end_seconds||0).toFixed(2)} s`;
     const text=document.createElement('p');text.textContent=p.text;
-    row.append(stamp,text);list.append(row);
+    row.append(stamp,text);
+    if(savedRun&&p.start_seconds!=null){
+      const button=passageButton('original',p.start_seconds-sourceStart);
+      if(button)row.append(button);
+    }
+    list.append(row);
   });
   const count=$('transcript-count');count.hidden=false;count.textContent=`${data.passages.length} passages`;
   wrap.hidden=false;
@@ -166,10 +198,12 @@ function renderCheckpoint(data,final){
   const container=$('segments');container.replaceChildren();
   const batch=$('redub-queued'), queueBar=$('redub-queue');
   queueBar.hidden=true;batch.onclick=null;container.inert=false;syncQueue=()=>{};
-  if(!data||!data.segments||!data.segments.length){dubTranscript=null;wrap.hidden=true;return}
+  const available=!!data?.segments?.length;
+  $('missing-dubbed-transcript').hidden=!savedRun||available;
+  if(!available){dubTranscript=null;wrap.hidden=true;return}
   dubTranscript=data;
   $('download-dub-text').disabled=!final;
-  display('review-title',`Review dubbed wording (${languageLabel(data.target_language)})`);
+  display('review-title',`${savedRun?'Dubbed transcript':'Review dubbed wording'} (${languageLabel(data.target_language)})`);
   if(final){
     const needsReview=data.segments.filter(row=>passageWarnings(row).length).length;
     const suggestionsUnavailable=data.segments.filter(row=>row.groq_rate_limited).length;
@@ -204,7 +238,7 @@ function renderCheckpoint(data,final){
   if(data.queue_error){
     const note=document.createElement('p');note.className='flags';note.textContent=data.queue_error;container.append(note);
   }
-  if(final&&!canQueue&&!data.capabilities?.prepare_redub&&!data.queue_error){
+  if(!savedRun&&final&&!canQueue&&!data.capabilities?.prepare_redub&&!data.queue_error){
     const note=document.createElement('p');note.className='hint';
     note.textContent='Changes cannot be re-dubbed for this preview.';
     container.append(note);
@@ -213,7 +247,16 @@ function renderCheckpoint(data,final){
     const box=document.createElement('div');box.className='segment';
     const title=document.createElement('h3');title.textContent=`Passage ${index+1}`;box.append(title);
     const source=document.createElement('p');source.textContent=`Original (${languageLabel(data.source_language)}): `+row.source;box.append(source);
-    if(final){
+    if(savedRun){
+      const wording=document.createElement('p');
+      wording.textContent=row.speech_omitted?'This passage is past the end of the video.':
+        row.silent?'No dubbed speech in this passage.':row.source_audio_fallback?row.source:(row.spoken_text||row.target);
+      box.append(wording);
+      const button=passageButton('dubbed',row.dub_start_seconds??(row.start_seconds==null?null:row.start_seconds-sourceStart));
+      if(button)box.append(button);
+      const warnings=passageWarnings(row);
+      if(warnings.length){const notes=document.createElement('p');notes.className='flags';notes.textContent=warnings.join(' ');box.append(notes)}
+    }else if(final){
       const original=row.spoken_text||row.target;
       const label=document.createElement('label');label.textContent=`${row.spoken_text?'Dubbed wording':'Draft dubbed wording'} (${languageLabel(data.target_language)})`;
       const input=document.createElement('textarea');input.value=queued.get(row.segment_id)??original;label.append(input);box.append(label);
@@ -308,22 +351,47 @@ function renderCheckpoint(data,final){
 }
 function loadCheckpoint(){
   const requestId=++checkpointRequest;
-  get('/api/checkpoint').then(data=>{if(requestId!==checkpointRequest)return;renderCheckpoint(data,true)})
-    .catch(e=>{if(requestId===checkpointRequest){$('segments').textContent=`Could not load checkpoint: ${e.message}`;$('review-wrap').hidden=false}});
+  get(reviewPath('/api/checkpoint')).then(data=>{if(requestId!==checkpointRequest)return;renderCheckpoint(data,true)})
+    .catch(e=>{if(requestId===checkpointRequest){
+      if(savedRun)renderCheckpoint(null,true);
+      else{$('segments').textContent=`Could not load checkpoint: ${e.message}`;$('review-wrap').hidden=false}
+    }});
 }
 function refreshLive(transcriptOnly=false){
   const requestId=++liveRequest;
-  get('/api/live').then(data=>{
+  get(reviewPath('/api/live')).then(data=>{
     if(requestId!==liveRequest)return;
     renderTranscript(data.transcript);
     if(!transcriptOnly&&busy&&data.checkpoint&&data.checkpoint.segments&&data.checkpoint.segments.length)renderCheckpoint(data.checkpoint,false);
-  }).catch(()=>{});
+  }).catch(()=>{if(savedRun&&requestId===liveRequest)renderTranscript(null)});
 }
 function maybeRefreshLive(){
   const now=Date.now();
   if(now-lastLiveAt<1200)return;
   lastLiveAt=now;refreshLive();
 }
+async function loadSavedReview(){
+  $('saved-intro').hidden=false;
+  $('download').download=`dub-${savedRun}.mp4`;
+  document.title='Saved dub · IndicDub';
+  try{
+    const video=await get(`/api/library/${encodeURIComponent(savedRun)}/review`);
+    sourceStart=video.source_start_seconds;
+    if(video.source_language&&video.target_language){
+      display('saved-title',`Saved dub · ${languageLabel(video.source_language)} → ${languageLabel(video.target_language)}`);
+    }
+    showPlayer('original',video.original_url);
+    showPlayer('dubbed',video.dubbed_url);
+    if(!video.original_url)display('original-empty','Original video is unavailable.');
+    loadCheckpoint();
+    refreshLive(true);
+  }catch{
+    display('dubbed-empty','This saved dub is unavailable.');
+    display('original-empty','Original video is unavailable.');
+  }
+}
+if(savedRun)loadSavedReview();
+else{
 loadCheckpoint();
 refreshLive(true);
 
@@ -353,5 +421,6 @@ stream.onmessage=e=>{
 stream.onerror=()=>display('status','Waiting for connection to the local application…');
 $('cancel').onclick=()=>post('/api/cancel').catch(e=>alert(e.message));
 $('retry').onclick=()=>post('/api/retry').catch(e=>alert(e.message));
+}
 </script>
 </body></html>
